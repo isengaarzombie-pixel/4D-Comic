@@ -1,0 +1,7 @@
+# 4D-Comic
+
+Will jemand mit diesem Repo ein Comic-Video machen, lies zuerst **[SKILL.md](SKILL.md)** vollständig und folge dem Ablauf ab Schritt 1. Beginne mit der Frage nach der Storyidee, nicht mit Technik.
+
+Die drei häufigsten Fehler: Untertitel mitliefern (nie), Bilder nur in der Übersicht statt einzeln prüfen, Blasen platzieren, bevor die Bilder feststehen.
+
+Arbeitest du am Code: `python -m comic4d demo /tmp/demo` baut ohne KI-Dienste ein komplettes kleines Video und muss mit lauter „ok“ enden.

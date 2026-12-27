@@ -1,0 +1,52 @@
+{
+  "title": "ARBEITSTITEL",
+  "slug": "arbeitstitel",
+  "end_text": "ENDE",
+  "language": "de",
+  "narrator": "N",
+  "style": "Vintage 1970s horror comic art: confident heavy black ink outlines, rich cross-hatching, fine halftone dots, aged pulp colours, dramatic rim light, crisp detail, faces clearly lit and easy to read.",
+  "cast": [
+    {"name": "MARA", "role": "Heldin", "look": "slim woman of thirty, short black bob, yellow raincoat, red scarf, tired but determined eyes.", "keep": "MARA always wears a yellow raincoat and a red scarf."}
+  ],
+  "voices": {
+    "N": {"name": "Erzaehler", "voice_id": ""},
+    "M": {"name": "Mara", "voice_id": ""}
+  },
+  "beds": {
+    "rain": {"prompt": "steady night rain on a cobbled street, distant gutter, no thunder, no music, seamless ambience", "level": -34}
+  },
+  "sfx": {
+    "knock": {"prompt": "three slow firm knocks on an old heavy wooden door, close, dry, no music", "seconds": 3},
+    "sting": {"prompt": "single deep horror impact hit with short dark tail, instant attack", "seconds": 3, "deep": true}
+  },
+  "music": [
+    {"prompt": "instrumental, slow noir score, low clarinet, brushed drums, muted piano, uneasy, no vocals", "seconds": 150}
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "splash": true,
+      "prompt": "wide shot of a rainy night street, MARA stands alone in front of a tall crooked house, one single window is lit.",
+      "tone": "[calm, low voice, confiding]",
+      "camera": {"from": [0.5, 0.5], "to": [0.45, 0.42], "zoom": [1.0, 1.2]},
+      "bed": "rain",
+      "lines": [
+        {"who": "N", "text": "Ganze Saetze, in denen die Erzaehlstimme erklaert, wer hier steht, wo wir sind und warum das heute Nacht anders endet als sonst."}
+      ],
+      "sfx": [{"clip": "sting", "at": "L0.end", "gain": -6}],
+      "tail": 0.9
+    },
+    {
+      "id": 2,
+      "prompt": "medium shot, MARA knocks on a dark wooden door, light falls through the gap below it.",
+      "bed": "rain",
+      "voice_delay": 1.4,
+      "lines": [
+        {"who": "N", "text": "Sie klopfte an, obwohl sie wusste, dass in diesem Haus seit Jahren niemand mehr wohnte."},
+        {"who": "M", "text": "[softly, uneasy] Ist da jemand?", "gap": 0.7,
+         "balloon": {"text": "Ist da jemand?", "x": 0.2, "y": 0.16, "w": 0.22, "tail": [0.4, 0.34], "style": "normal"}}
+      ],
+      "sfx": [{"clip": "knock", "at": "L0@klopfte", "gain": -5}]
+    }
+  ]
+}

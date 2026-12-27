@@ -1,0 +1,44 @@
+# project.json
+
+Eine fertige Vorlage legt `init` an. Positionen sind Anteile von 0 bis 1, Pegel in dB, Zeiten in Sekunden.
+
+## Oben
+
+| Feld | Bedeutung |
+|---|---|
+| `title`, `slug`, `end_text` | Titel im Film, Dateiname, Schlusswort |
+| `language` | Sprachcode für ElevenLabs |
+| `narrator` | Kürzel der Erzählstimme |
+| `style` | Stilbeschreibung, steht in jedem Bildprompt |
+| `cast` | `name` (GROSS), `role`, `look`, `keep` (Satz, der angehängt wird, sobald die Figur in der Szene vorkommt) |
+| `voices` | Kürzel → `name`, `voice_id` |
+| `beds` | Atmosphären → `prompt`, `level` (um −36), `seconds` |
+| `sfx` | Geräusche → `prompt`, `seconds`, `boost`, `deep` (tiefe Schläge), `reverb` |
+| `music` | je Akt `prompt`, `seconds` |
+| `scenes` | siehe unten |
+| wahlweise | `pages` (Seiten von Hand, z. B. `[[1],[2,3,4,5]]`), `take_cuts`, `pace` (`max_pause`, `take_chars`), `music_gain`, `title_color`, `crf` |
+
+## Szene
+
+| Feld | Bedeutung |
+|---|---|
+| `id` | Nummer, Bild heißt `images/01.jpg` |
+| `prompt` | Bildbeschreibung ohne Stil |
+| `splash` | ganze Seite |
+| `act` | neuer Akt: Seitenwechsel mit Atempause und nächstem Musikstück |
+| `tone` | Regietag der Erzählung ab hier, beginnt eine neue Aufnahme |
+| `lines` | `who`, `text`, wahlweise `gap` (Pause davor), `gain`, `effect` (`phone`, `wall`, `room`, `creature`, `scream`), `balloon` |
+| `balloon` | `text`, `x`, `y`, `w`, `tail`, `style` |
+| `camera` | `from`, `to`, `zoom` |
+| `bed` | Atmosphäre |
+| `sfx` | Liste aus `clip`, `at`, `gain`, wahlweise `cut` und `hit` (Ausschnitt und Anschlag in der Datei) |
+| `signs` | Schrift im Bild: `text`, `x`, `y`, `h`, `rot`, `color` |
+| `shake` | `at`, `amount` |
+| `music_mute` | Liste aus `from`, `to` |
+| `voice_delay`, `tail`, `glide`, `max_pause` | Tempo dieser Szene |
+| `trim` | Rand des Bildes wegschneiden: links, oben, rechts, unten |
+| `no_keep` | `keep`-Sätze hier weglassen |
+
+## Anker
+
+`arrive` (Kamera ist da), `start`, `end` der Szene, `L0.start`, `L0.end` (Zeile, ab 0 gezählt), `L0@wort` (Wortbeginn). Dazu Sekunden: `L1@tuer-0.2`.
