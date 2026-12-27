@@ -17,6 +17,7 @@ Eine fertige Vorlage legt `init` an. Positionen sind Anteile von 0 bis 1, Pegel 
 | `music` | je Akt `prompt`, `seconds` |
 | `scenes` | siehe unten |
 | `shorts` | drei Hochkant-Shorts, siehe [07-shorts.md](07-shorts.md) |
+| `short_end` | Hinweis auf den ganzen Film am Schluss jedes Shorts, siehe ebenda |
 | wahlweise | `pages` (Seiten von Hand, z. B. `[[1],[2,3,4,5]]`), `take_cuts`, `pace` (`max_pause`, `take_chars`), `music_gain`, `title_color`, `crf` |
 
 ## Szene

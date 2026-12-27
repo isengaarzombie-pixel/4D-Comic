@@ -65,7 +65,7 @@ python -m comic4d build PROJEKT
 `build` rechnet auch die Shorts, falls sie schon eingetragen sind. Lies `docs/05-abnahme.md`. Bei langen Filmen rechnet das Rendern länger als manche Zeitgrenze; dann in Hälften oder im Hintergrund.
 
 ### 10. Drei Shorts
-Gehört zu jedem Film, ohne dass der Nutzer danach fragen muss. Lies `docs/07-shorts.md`, wähle drei spannende Stellen, trage sie unter `shorts` ein und baue sie mit `python -m comic4d shorts PROJEKT` (zuerst mit `--bogen` und die Bögen ansehen). Je rund 15 Sekunden, Hochformat, offenes Ende, keine Untertitel.
+Gehört zu jedem Film, ohne dass der Nutzer danach fragen muss. Lies `docs/07-shorts.md`, wähle drei spannende Stellen, trage sie unter `shorts` ein und baue sie mit `python -m comic4d shorts PROJEKT` (zuerst mit `--bogen` und die Bögen ansehen). Je rund 15 Sekunden Geschichte, Hochformat, offenes Ende, keine Untertitel. Danach folgt automatisch der animierte Hinweis auf den ganzen Film (Handy, Dreieck, Titel, Finger tippt). Trage dafür unter `short_end` den Titel ein, unter dem der Langfilm erscheint.
 
 ### 11. Übergeben
 Video, Shorts, Comicseiten und PDF aus `PROJEKT/out`. Dazu zwei, drei Sätze: Länge, was du geprüft hast, was der Nutzer anhören sollte. Biete eine Änderungsrunde an, aber keine Untertitel.

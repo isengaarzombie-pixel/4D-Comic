@@ -2,7 +2,7 @@
 aber eigener Schnitt, eigene Bildausschnitte, eigene Sprechblasen und eigene Mischung."""
 import copy, json, os, re, subprocess
 import cv2, numpy as np, soundfile as sf
-from . import mix as mixer
+from . import endcard, mix as mixer
 from .core import SR, Project, decode, silences
 from .render import Renderer, clamp, smooth
 from .schedule import scan
@@ -23,13 +23,27 @@ class Short(Project):
         self.d["music"] = [{}]
         self.scenes = [dict(id=i + 1, lines=[copy.deepcopy(P.by_id[b["scene"]]["lines"][b.get("line", 0)])])
                        for i, b in enumerate(spec["beats"])]
+        self.end = endcard.config(P)
+        if self.end:
+            self.scenes.append(dict(id=len(self.scenes) + 1, lines=[dict(who=P.narrator, text=self.end["text"])]))
+            self.d["sfx"] = {**self.d.get("sfx", {}), "_tippen": {}, "_wischen": {}}
         self.by_id = {s["id"]: s for s in self.scenes}
         self.narrator = P.narrator
 
     def path(self, *p):
-        if p and p[0] in ("sfx", "beds", "images"):
+        if p and p[0] in ("sfx", "beds", "images") and not p[-1].startswith("_"):
             return self.main.path(*p)
         return os.path.join(self.root, *p)
+
+
+def ui_sounds(S):
+    """Zwei kurze Bediengeraeusche fuer den Schluss, hier berechnet statt erzeugt."""
+    r, t = np.random.RandomState(3), np.arange(int(.09 * SR)) / SR
+    tap = np.sin(2 * np.pi * 1500 * t) * np.exp(-t * 90) + .5 * r.randn(len(t)) * np.exp(-t * 400)
+    n = int(.42 * SR)
+    x = np.convolve(r.randn(n), np.ones(24) / 24, "same") * np.hanning(n) ** 1.5
+    for k, y in (("_tippen", tap), ("_wischen", x)):
+        sf.write(S.out("sfx", k + ".wav"), (y / np.abs(y).max() * .7).astype(np.float32), SR)
 
 
 def find(words, w, start=0):
@@ -63,6 +77,8 @@ def check(P):
             q = b.get("balloon")
             if q and not (.10 <= q["y"] <= .72):
                 warn.append(f"{n}: Blase liegt unter den Bedienfeldern der App (y zwischen 0.10 und 0.72)")
+    if L and P.d.get("short_end") is not False and not endcard.config(P)["title"]:
+        E.append("short_end: title fehlt (Titel des Langfilms, wie er unter dem Short steht)")
     return E, warn
 
 
@@ -129,8 +145,27 @@ def build(S):
         pan.append(dict(n=i + 1, t=t, end=v1, act=False, lines=[(f"{i + 1}_0", v0, v1)], sfx=fx, mute=[],
                         bed=b.get("bed", sc.get("bed"))))
         t = v1
-    pan[-1]["end"] = T = round(t + S.spec.get("tail", 1.1), 2)
-    S.save("schedule.json", dict(T=T, pan=pan, shots=shots, intro=0, fade=[.03, .45]))
+    pan[-1]["end"] = T0 = T = round(t + S.spec.get("tail", .8), 2)
+    tap = None
+    if S.end:                                          # Schluss: Hinweis auf den ganzen Film
+        ui_sounds(S)
+        n, src = len(pan) + 1, P.path("audio", "seg", "end_0.wav")
+        v0, lines, tap = T0 + .5, [], T0 + 2.4
+        if os.path.exists(src):
+            y, _ = sf.read(src, dtype="float32")
+            sf.write(S.out("audio", "seg", f"{n}_0.wav"), y, SR)
+            v1 = v0 + len(y) / SR - .1
+            lines = [(f"{n}_0", v0, v1)]
+            w = P.load("word_times.json").get("end_0", [])
+            k = find(w, S.end["tap"])
+            tap = v0 + w[k][1] + .3 if k is not None else v1 - .6
+        else:
+            print("Hinweis: Schlusssatz fehlt noch (items, dann fetch und cut), der Schluss bleibt stumm")
+            lines = []
+        T = round(max(tap + 1.7, lines[0][2] + .7 if lines else 0), 2)
+        pan.append(dict(n=n, t=T0, end=T, act=False, mute=[], bed=pan[-1]["bed"], lines=lines or [],
+                        sfx=[("_wischen", T0, 0, .42, -9), ("_tippen", tap, 0, .09, -2), ("_wischen", tap + .2, 0, .42, -9)]))
+    S.save("schedule.json", dict(T=T, story=T0, tap=tap, pan=pan, shots=shots, intro=0, fade=[.03, .45]))
     act = S.spec.get("music")
     if not act:
         act = 1 + sum(bool(s.get("act")) for s in P.scenes[1:P.scenes.index(P.by_id[S.spec["beats"][0]["scene"]]) + 1])
@@ -145,7 +180,8 @@ class Frames:
     def __init__(self, S):
         self.S, P = S, S.main
         D = S.load("schedule.json")
-        self.T, self.shots, self.pan = D["T"], D["shots"], D["pan"]
+        self.T, self.shots, self.pan, self.total, self.tap = D["story"], D["shots"], D["pan"], D["T"], D["tap"]
+        self.card = None
         for i, s in enumerate(self.shots):
             y, h = PANELS[s.get("panel", "full")]
             z = s.get("zoom", [1., 1.12])
@@ -210,7 +246,16 @@ class Frames:
         return cv2.warpAffine(s["im"], A, (W, s["h"]), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
     def frame(self, n):
-        t, f = n / FPS, np.zeros((H, W, 3), np.uint8)
+        t = n / FPS
+        if self.S.end and t >= self.T:
+            if self.card is None:
+                sid = self.S.end.get("scene", self.S.main.scenes[0]["id"])
+                self.card = endcard.Card(self.story(self.T - 1 / FPS), self.src.source(sid), self.S.end, self.T, self.tap)
+            return self.card.frame(t)
+        return self.story(t)
+
+    def story(self, t):
+        f = np.zeros((H, W, 3), np.uint8)
         for i, s in enumerate(self.shots):
             if s["t"] > t or t >= s["end"] + .3:
                 continue
@@ -245,7 +290,8 @@ class Frames:
 
 def sheet(S, R):
     """Kontrollbogen: jede Einstellung am Anfang und am Ende, Blasen nach dem Aufklappen."""
-    T = sorted({round(x, 2) for s in R.shots for x in (s["t"] + .35, s["end"] - .12)} | {round(b[0] + .5, 2) for b in R.balloons})
+    T = sorted({round(x, 2) for s in R.shots for x in (s["t"] + .35, s["end"] - .12)} | {round(b[0] + .5, 2) for b in R.balloons}
+               | ({round(R.T + x, 2) for x in (.2, 1.2)} | {round(R.tap + x, 2) for x in (.02, 1.3)} if S.end else set()))
     q = []
     for t in T:
         f = R.frame(int(t * FPS))
@@ -260,14 +306,14 @@ def sheet(S, R):
     print("ansehen:", p)
 
 
-def qa(path, T):
+def qa(path, T, story):
     pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", path],
                                    capture_output=True, text=True, check=True).stdout)
     v = next(s for s in pr["streams"] if s["codec_type"] == "video")
     I, pk = mixer.measure(path)
     tests = {"1080x1920, 30 Bilder/s": (v["width"], v["height"], v["r_frame_rate"]) == (W, H, "30/1"),
              "genau Bild und Ton, keine Untertitel": sorted(s["codec_type"] for s in pr["streams"]) == ["audio", "video"],
-             f"Laenge {T:.1f} s (12 bis 18)": 12 <= T <= 18 and abs(float(pr["format"]["duration"]) - T) < .2,
+             f"Geschichte {story:.1f} s (12 bis 18), mit Schluss {T:.1f} s": 12 <= story <= 18 and abs(float(pr["format"]["duration"]) - T) < .2,
              f"Ton {I:.1f} LUFS, Spitze {pk:.1f}": abs(I + 14) <= 1 and pk <= -1}
     for k, ok in tests.items():
         print("ok    " if ok else "FEHLER", k)
@@ -303,7 +349,7 @@ def run(P, args):
         e.stdin.close()
         if e.wait():
             raise SystemExit("ffmpeg ist fehlgeschlagen")
-        good &= qa(out, T)
+        good &= qa(out, T, R.T)
         print(out)
     if not good:
         raise SystemExit(1)

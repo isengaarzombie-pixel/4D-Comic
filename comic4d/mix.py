@@ -111,7 +111,7 @@ def mix(P):
                 x, g = reverb(x, HALL, .14), 1.4
             add(voice, stereo(x), t, g * db(line[key].get("gain", 0)))
     talk = [(a - .12, b + .1) for a, b in spans]
-    quiet = [(0, S.get("intro", 5.))] + [(p["lines"][-1][2] + .1, p["end"]) for p in pan if p["end"] - p["lines"][-1][2] > 1.6]
+    quiet = [(0, S.get("intro", 5.))] + [(p["lines"][-1][2] + .1, p["end"]) for p in pan if p["lines"] and p["end"] - p["lines"][-1][2] > 1.6]
     duck, sil = curve(talk, .10, .55), curve(quiet, .5, .4)
     mute = curve([m for p in pan for m in p["mute"]], .12, .9)
 

@@ -6,7 +6,7 @@ Gib einem LLM, das Dateien und Programme benutzen kann (z. B. Claude), dieses Re
 
 > Nutze das Repo 4D-Comic und mach mit mir ein Comic-Video.
 
-Es fragt dich nach deiner Idee, entwickelt daraus ein Skript, lässt dich den Stil wählen und baut dann den Film: gezeichnete Bilder im Querformat, eine Kamera, die ruhig über eine Comicwand fliegt, eine eigene Stimme für jede Figur, passgenaue Geräusche und Musik je Akt. Dazu bekommst du **drei Hochkant-Shorts** von je rund 15 Sekunden mit den spannendsten Stellen sowie die Comicseiten als Bilder und PDF. **Untertitel gibt es keine.**
+Es fragt dich nach deiner Idee, entwickelt daraus ein Skript, lässt dich den Stil wählen und baut dann den Film: gezeichnete Bilder im Querformat, eine Kamera, die ruhig über eine Comicwand fliegt, eine eigene Stimme für jede Figur, passgenaue Geräusche und Musik je Akt. Dazu bekommst du **drei Hochkant-Shorts** von je rund 15 Sekunden mit den spannendsten Stellen und einem animierten Hinweis auf den ganzen Film sowie die Comicseiten als Bilder und PDF. **Untertitel gibt es keine.**
 
 ## So läuft es ab
 

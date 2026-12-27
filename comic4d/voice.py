@@ -151,10 +151,13 @@ def cut(P):
         src = P.path("audio", "raw", it["file"] + ".mp3")
         if not os.path.exists(src):
             src = src[:-4] + ".wav"
+        if it["file"] == "short_end" and not os.path.exists(src):
+            print("Hinweis: der Schlusssatz der Shorts (short_end) ist noch nicht vertont")
+            continue
         a = decode(src)
         R, s0, s1 = silences(a)
         ws = spoken(words.get(it["file"], []))
-        if it["who"] != P.narrator:
+        if it["who"] != P.narrator or it["file"] == "short_end":
             y = a[int(max(0, s0 - .05) * SR):int((s1 + .12) * SR)]
             k = it["keys"][0]
             sf.write(P.out("audio", "seg", k + ".wav"), y, SR)

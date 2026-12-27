@@ -77,6 +77,9 @@ class Project:
             for j, l in enumerate(s["lines"]):
                 if l["who"] != self.narrator:
                     items.append(dict(file=f"line_{s['id']}_{j}", who=l["who"], keys=[f"{s['id']}_{j}"], text=l["text"]))
+        from .endcard import config
+        if self.d.get("shorts") and config(self):          # ein Satz fuer den Schluss aller Shorts
+            items.append(dict(file="short_end", who=self.narrator, keys=["end_0"], text=config(self)["text"]))
         return items
 
     # ---------------------------------------------------------- Pruefung

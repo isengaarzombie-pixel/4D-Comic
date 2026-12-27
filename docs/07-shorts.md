@@ -42,6 +42,26 @@ Lies das ganze Skript und such drei Stellen mit unterschiedlichem Reiz, zum Beis
 
 `from` und `to` einer Einstellung sind Punkte im Originalbild. Im Hochformat ist nur rund ein Drittel der Bildbreite zu sehen, ziele deshalb genau auf Gesicht, Hand oder Gegenstand.
 
+## Der Schluss: Hinweis auf den ganzen Film
+
+Jeder Short endet mit einer rund sechs Sekunden langen Animation. Das letzte Bild schrumpft in ein gezeichnetes Handy, unten erscheint ein Dreieck mit der Spitze nach rechts und dahinter der Titel des Langfilms, ein Finger tippt darauf, und der Film öffnet sich. Die Erzählstimme sagt dazu: „Die komplette Geschichte ist unten verlinkt. Einfach nur auf den Titel klicken.“
+
+Das passiert von selbst. `items` gibt den Satz als `short_end` mit aus, eine Aufnahme reicht für alle drei Shorts. Einstellen lässt es sich in `project.json`:
+
+```json
+"short_end": {"title": "Skerrow House", "scene": 24}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `title` | **genau der Titel, unter dem der Langfilm veröffentlicht wird**, sonst sucht der Zuschauer vergeblich. Vorgabe ist der Projekttitel |
+| `scene` | Bild, das im Handy als Film zu sehen ist; eins ohne Spoiler |
+| `headline`, `text`, `tap` | Überschrift (`\n` trennt Zeilen), gesprochener Satz und das Wort, bei dem der Finger tippt. Nötig für andere Sprachen als Deutsch und Englisch |
+
+`"short_end": false` lässt den Schluss weg. Die 12 bis 18 Sekunden gelten für die Geschichte, der Schluss kommt dazu.
+
+Sag dem Nutzer bei der Übergabe: Der Link selbst entsteht erst beim Hochladen. In YouTube Studio beim Short das Feld für das ähnliche Video („Related video“) öffnen, den Langfilm auswählen und speichern. Der Titel steht dann anklickbar unter dem Kanalnamen.
+
 ## Bildführung
 
 - Alle zwei bis vier Sekunden ein neuer Ausschnitt. Ein Querbild gibt oft zwei oder drei her: Gesicht, Hand, das Ding im Hintergrund.
