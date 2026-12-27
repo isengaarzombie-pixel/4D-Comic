@@ -1,6 +1,7 @@
 """Bildabnahme: jedes Szenenbild wird einzeln geprueft. Ohne Freigabe wird nicht gerendert."""
 import hashlib, os
 import cv2
+from . import cover
 
 POINTS = [
     "Szene: zeigt das Bild genau das, was in dieser Szene erzaehlt wird? Fehlt etwas, ist etwas zu viel?",
@@ -20,12 +21,19 @@ def digest(p):
         return hashlib.sha1(f.read()).hexdigest()
 
 
+def picture(P, k):
+    if k == "cover":
+        p = cover.spec(P)["path"]
+        return p if os.path.exists(p) else None
+    return P.image(int(k))
+
+
 def state(P):
     """Status laden. Wurde ein Bild nach der Freigabe ausgetauscht, ist die Freigabe hinfaellig."""
     st = P.load("review.json") if os.path.exists(P.path("work", "review.json")) else {}
-    for s in P.scenes:
-        e = st.setdefault(str(s["id"]), dict(status="offen", tries=0, log=[]))
-        p = P.image(s["id"])
+    for k in [str(s["id"]) for s in P.scenes] + (["cover"] if P.d.get("cover") else []):
+        e = st.setdefault(k, dict(status="offen", tries=0, log=[]))
+        p = picture(P, k)
         if p and e["status"] == "ok":
             h = digest(p)
             if not e.get("sha"):
@@ -50,7 +58,7 @@ def run(P, args):
             if not note:
                 raise SystemExit("Bitte dazuschreiben, was falsch ist")
             e["tries"] += 1
-        p = P.image(int(sid))
+        p = picture(P, sid)
         e.update(status=what, sha=digest(p) if p and what == "ok" else None)
         e["log"].append(f"{what}: {note}".rstrip(": "))
         P.save("review.json", st)
@@ -63,14 +71,15 @@ def run(P, args):
         for i, x in enumerate(POINTS, 1):
             print(f"  {i}. {x}")
     for k in todo[:1 if args else None]:
-        s, p = P.by_id[int(k)], P.image(int(k))
+        p = picture(P, k)
+        s = dict(prompt=cover.prompt(P) + " (Jeden Buchstaben mitlesen!)") if k == "cover" else P.by_id[int(k)]
         print(f"\nSzene {k} [{st[k]['status']}]" + (f" zuletzt: {st[k]['log'][-1]}" if st[k]["log"] else ""))
         print("  soll zeigen:", s["prompt"])
         for c in P.d.get("cast", []):
             if c["name"].upper() in s["prompt"]:
                 print(f"  {c['name']}: {c['look']}")
         if p:
-            im, q = cv2.imread(p), P.out("work", "review", f"{int(k):02d}.jpg")
+            im, q = cv2.imread(p), P.out("work", "review", f"{k.zfill(2)}.jpg")
             cv2.imwrite(q, cv2.resize(im, (1600, int(1600 * im.shape[0] / im.shape[1])), interpolation=cv2.INTER_AREA), [1, 90])
             print("  ansehen:", q)
 

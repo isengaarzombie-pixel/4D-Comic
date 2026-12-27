@@ -1,5 +1,6 @@
 """Bildprompts aus Stil, Figuren und Szenen zusammensetzen."""
 import json
+from . import cover
 
 BASE = ("One single full-bleed comic illustration, landscape 16:9, no panel borders, no text, no lettering, "
         "no speech balloons, no caption boxes. ")
@@ -25,8 +26,10 @@ def scene_prompt(P, s):
 def run(P):
     out = {"0": cast_prompt(P)} if P.d.get("cast") else {}
     out.update({str(s["id"]): scene_prompt(P, s) for s in P.scenes})
+    if P.d.get("cover"):
+        out["cover"] = cover.prompt(P)
     P.save("prompts.json", out)
     with open(P.out("work", "prompts.md"), "w", encoding="utf-8") as f:
         for k, v in out.items():
-            f.write(f"## {'Besetzungsblatt' if k == '0' else 'Szene ' + k}\n\n{v}\n\n")
+            f.write(f"## {dict([('0', 'Besetzungsblatt'), ('cover', 'Startbild')]).get(k, 'Szene ' + k)}\n\n{v}\n\n")
     print(f"{len(out)} Prompts -> work/prompts.md und work/prompts.json, laengster {max(map(len, out.values()))} Zeichen")

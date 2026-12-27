@@ -59,6 +59,7 @@ def main():
     if sys.argv[1] == "demo":
         for s in P.scenes:
             review.run(P, [str(s["id"]), "ok"])
+        review.run(P, ["cover", "ok"])
     if cmd in ("build", "render", "shorts") and not {"--entwurf", "--bogen"} & set(rest):
         review.gate(P)
     steps = {

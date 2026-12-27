@@ -2,6 +2,7 @@
 import bisect, math, os, random, subprocess, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from . import cover
 from .core import AR, SRC_H, SRC_W, SRC_H as SH, SRC_W as SW
 from .layout import layout
 
@@ -57,6 +58,8 @@ class Renderer:
             self.pan, self.T = S["pan"], S["T"]
             self.intro, self.end = self.pan[0]["t"], self.pan[-1]["end"]
             self.starts = [p["t"] for p in self.pan]
+            c = cover.spec(P)
+            self.cover = cover.Intro(c["path"], c["corners"]) if c else None
             self._camera()
             self.over = {}
             for p in self.pan:
@@ -127,14 +130,18 @@ class Renderer:
         w = self.wall
         self.over_a = self.pose(w["cx"], w["cy"], w["zoom"] * 1.09, 6, -5, -1.2)
         self.over_b = self.pose(w["cx"] - .35, w["cy"] - .35, w["zoom"] * 1.26, 2.5, -2.5, -.4)
+        if self.cover:                                   # hinter dem Umschlag liegt gleich die erste Seite
+            o = self.O[self.pan[0]["n"]]
+            self.over_a = self.over_b = self.pose(o["x"] + o["w"] / 2, o["y"] + o["h"] / 2, .34 / o["w"], 3, -4, -1.)
         self.over_z = self.pose(w["cx"], w["cy"], w["zoom"] * 1.1, 3, 4, .6)
 
     def view(self, t):
         if t < self.intro:
             u = t / self.intro
             q = self.over_a + (self.over_b - self.over_a) * u
-            if u > .5:
-                q = q + (self.keys[0][0] - q) * smooth((u - .5) / .5)
+            a = cover.OPEN / self.intro if self.cover else .5
+            if u > a:
+                q = q + (self.keys[0][0] - q) * smooth((u - a) / (1 - a))
         elif t >= self.end:
             u = (t - self.end - .9) / (self.T - self.end - .9)
             q = self.keys[-1][1] + (self.over_z - self.keys[-1][1]) * smooth(max(0, u) / .95)
@@ -383,6 +390,11 @@ class Renderer:
 
     def frame(self, n):
         t = n / FPS
+        if self.cover and t < cover.CLEAR:
+            return self.cover.frame(t, self.wall_frame(t) if t >= cover.OPEN else None)
+        return self.wall_frame(t)
+
+    def wall_frame(self, t):
         q = self.view(t)
         H, zz = self.homography(q, t), math.exp(q[2])
         f = cv2.warpPerspective(self.wallpaper, H @ np.array([[1 / 170, 0, -1.2], [0, 1 / 170, -1.], [0, 0, 1]]),
@@ -422,11 +434,11 @@ class Renderer:
                 al = 20 * (.6 + .4 * math.sin(t * .7 + ph))
                 f[y:y + h, x:x + h] = cv2.add(f[y:y + h, x:x + h], cv2.merge([(g * al * c).astype(np.uint8) for c in (.7, .88, 1)]))
         a = clamp((t - .35) / .6, 0, 1) * clamp((3.6 - t) / .6, 0, 1)
-        if a > 0:
+        if a > 0 and not self.cover:             # mit Startbild steht der Titel schon auf dem Heft
             f = self._put(f, self.t1, a)
         if t > self.end + 3.4:
             f = self._put(f, self.t2, min(1, (t - self.end - 3.4) / .9))
-        fade = min(1, t / .7, (self.T - t) / 1.2)
+        fade = min(1, 1 if self.cover else t / .7, (self.T - t) / 1.2)
         if t >= self.end:                                  # harter Schnitt auf Schwarz, dann Rueckflug
             fade = min(fade, clamp((t - self.end - .9) / 1.0, 0, 1))
         return cv2.convertScaleAbs(f, alpha=max(0, fade)) if fade < 1 else f

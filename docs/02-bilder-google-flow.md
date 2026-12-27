@@ -79,6 +79,10 @@ Beschriftung und Symbole können sich ändern. Sieht die Seite anders aus, richt
 
 Erst wenn alle Bilder freigegeben sind: `await F4.map([...])`, mit `F4.show([1,2,3,4])` die Zuordnung kontrollieren, dann `await F4.pack()`. Den eingeblendeten Link echt anklicken. Beim Nutzer erscheint „Speichern unter“, und das kann nur er bestätigen. Bitte ihn deshalb **einmal** am Ende darum statt für jedes Bild. Die tar-Datei nach `PROJEKT/images/` entpacken und `check --images` laufen lassen.
 
+## Nano Banana 3 über ElevenLabs
+
+Hat der ElevenLabs-Connector ein Bildwerkzeug (`creative_generate_image`, Modell `gemini-nano-banana-3`), ist das ein zweiter Weg zum selben Modell. Er läuft ohne Browser und ohne „Speichern unter“, kostet aber ElevenLabs-Guthaben. Für einzelne Bilder wie das Startbild ist er ideal. Vor einer ganzen Bilderreihe mit `estimate_only` den Preis ermitteln und **den Nutzer fragen**. Das Besetzungsblatt oder das zu korrigierende Bild wird mit `connect_from` angehängt. Prüfliste und Freigabe gelten genauso.
+
 ## Anderes Bildwerkzeug
 
 Will der Nutzer etwas anderes, gelten Prompts, Einzelprüfung und Freigabe genauso. Korrigiert wird mit der Bearbeitungsfunktion dieses Werkzeugs, sonst durch Neuerzeugen. Ergebnis immer: 16:9, mindestens 1920 breit, `images/01.jpg` und so weiter.

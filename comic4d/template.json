@@ -16,8 +16,14 @@
     "rain": {"prompt": "steady night rain on a cobbled street, distant gutter, no thunder, no music, seamless ambience", "level": -34}
   },
   "sfx": {
+    "flip": {"prompt": "single slow page turn of an old thick comic book cover, close, crisp dry paper creak and flap, no music, no voices", "seconds": 2.5},
     "knock": {"prompt": "three slow firm knocks on an old heavy wooden door, close, dry, no music", "seconds": 3},
     "sting": {"prompt": "single deep horror impact hit with short dark tail, instant attack", "seconds": 3, "deep": true}
+  },
+  "cover": {
+    "tagline": "NIEMAND HAT JE GEÖFFNET ...",
+    "illustration": "MARA seen from behind in front of a tall crooked house at night, a pale hand holds the door open from inside.",
+    "sfx": "flip"
   },
   "music": [
     {"prompt": "instrumental, slow noir score, low clarinet, brushed drums, muted piano, uneasy, no vocals", "seconds": 150}

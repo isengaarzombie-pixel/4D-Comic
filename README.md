@@ -6,7 +6,7 @@ Gib einem LLM, das Dateien und Programme benutzen kann (z. B. Claude), dieses Re
 
 > Nutze das Repo 4D-Comic und mach mit mir ein Comic-Video.
 
-Es fragt dich nach deiner Idee, entwickelt daraus ein Skript, lässt dich den Stil wählen und baut dann den Film: gezeichnete Bilder im Querformat, eine Kamera, die ruhig über eine Comicwand fliegt, eine eigene Stimme für jede Figur, passgenaue Geräusche und Musik je Akt. Dazu bekommst du **drei Hochkant-Shorts** von je rund 15 Sekunden mit den spannendsten Stellen und einem animierten Hinweis auf den ganzen Film sowie die Comicseiten als Bilder und PDF. **Untertitel gibt es keine.**
+Es fragt dich nach deiner Idee, entwickelt daraus ein Skript, lässt dich den Stil wählen und baut dann den Film: gezeichnete Bilder im Querformat, ein Vorspann, in dem ein altes Comicheft mit deinem Titel aufklappt, eine Kamera, die ruhig über eine Comicwand fliegt, eine eigene Stimme für jede Figur, passgenaue Geräusche und Musik je Akt. Dazu bekommst du **drei Hochkant-Shorts** von je rund 15 Sekunden mit den spannendsten Stellen und einem animierten Hinweis auf den ganzen Film sowie die Comicseiten als Bilder und PDF. **Untertitel gibt es keine.**
 
 ## So läuft es ab
 
@@ -46,7 +46,7 @@ Baut in wenigen Minuten ein kurzes Testvideo mit Platzhalterbildern und Testtön
 | | |
 |---|---|
 | [`SKILL.md`](SKILL.md) | Ablauf und Regeln für das LLM |
-| [`docs/`](docs) | Skript, Bilder, Ton, Kamera, Abnahme, Shorts, alle Felder der Projektdatei |
+| [`docs/`](docs) | Skript, Bilder, Ton, Kamera, Abnahme, Shorts, Startbild, alle Felder der Projektdatei |
 | [`comic4d/`](comic4d) | das Werkzeug: Bildabnahme, Schnitt, Zeitplan, Mischung, Rendern, Prüfung |
 | [`tools/flow_helper.js`](tools/flow_helper.js) | Helfer für Google Flow |
 

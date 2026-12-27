@@ -2,7 +2,7 @@
 aber eigener Schnitt, eigene Bildausschnitte, eigene Sprechblasen und eigene Mischung."""
 import copy, json, os, re, subprocess
 import cv2, numpy as np, soundfile as sf
-from . import endcard, mix as mixer
+from . import cover, endcard, mix as mixer
 from .core import SR, Project, decode, silences
 from .render import Renderer, clamp, smooth
 from .schedule import scan
@@ -250,7 +250,9 @@ class Frames:
         if self.S.end and t >= self.T:
             if self.card is None:
                 sid = self.S.end.get("scene", self.S.main.scenes[0]["id"])
-                self.card = endcard.Card(self.story(self.T - 1 / FPS), self.src.source(sid), self.S.end, self.T, self.tap)
+                c = cover.spec(self.S.main)             # Startbild zeigen, wenn es eins gibt, sonst eine Szene
+                film = cv2.imread(c["path"]) if c and "scene" not in self.S.end else self.src.source(sid)
+                self.card = endcard.Card(self.story(self.T - 1 / FPS), film, dict(self.S.end, plain=bool(c)), self.T, self.tap)
             return self.card.frame(t)
         return self.story(t)
 

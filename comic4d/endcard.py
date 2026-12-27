@@ -127,8 +127,9 @@ class Card:
         y0 = 300
         title = self.cfg["title"]
         size = fit(title.upper(), LOUD, 104, SW_ * .84)
-        paste(im, layer(SW_, 150, lambda g, k: g.text((SW_ * k / 2, 75 * k), title.upper(), font=font(LOUD, size * k),
-              fill=GOLD + (255,), anchor="mm", stroke_width=6 * k, stroke_fill=INK + (255,)), 2), 0, h / 2 - 75)
+        if not self.cfg.get("plain"):                 # auf dem Startbild steht der Titel schon
+            paste(im, layer(SW_, 150, lambda g, k: g.text((SW_ * k / 2, 75 * k), title.upper(), font=font(LOUD, size * k),
+                  fill=GOLD + (255,), anchor="mm", stroke_width=6 * k, stroke_fill=INK + (255,)), 2), 0, h / 2 - 75)
         s[y0:y0 + h] = im
         cv2.rectangle(s, (0, y0 + h), (SW_, y0 + h + 7), (90, 90, 90), -1)
         for i, (w, c) in enumerate(((470, 215), (330, 120), (560, 60), (520, 60), (380, 60))):

@@ -52,6 +52,7 @@ def make(root):
     sc[5].update(act=True, music_mute=[{"from": "L0.end", "to": "end"}], tail=2.)
     d = dict(title="DEMO", slug="demo", end_text="ENDE", style="", voices={"N": {"voice_id": "x"}, "A": {"voice_id": "x"}},
              beds={"wind": {"prompt": "wind"}}, sfx={"hit": {"prompt": "hit", "deep": True}},
+             cover=dict(corners=[[.34, .08], [.66, .08], [.67, .93], [.34, .93]], sfx="hit"),
              music=[{"prompt": "a"}, {"prompt": "b"}], scenes=sc, shorts=[
                  dict(slug=f"demo_{k}", music_from=2, tail=k * 1.3, beats=[
                      dict(scene=a, shots=[{"from": [.4, .5], "to": [.6, .4]}]),
@@ -68,6 +69,11 @@ def make(root):
         cv2.circle(im, (1500 + 90 * i, 500), 220, (215, 235, 245), -1, cv2.LINE_AA)
         cv2.fillPoly(im, [np.array([[0, 1530], [700, 900], [1200, 1200], [1900, 800], [2720, 1300], [2720, 1530]])], (25, 20, 22), cv2.LINE_AA)
         cv2.imwrite(P.out("images", f"{i + 1:02d}.jpg"), im)
+    im = np.full((1530, 2720, 3), (38, 62, 96), np.uint8)                       # Tisch mit Heft
+    cv2.fillPoly(im, [np.array([[925, 122], [1795, 122], [1822, 1423], [925, 1423]])], (70, 190, 225), cv2.LINE_AA)
+    cv2.putText(im, "4D COMIC", (985, 360), 0, 4.6, (40, 40, 190), 22, cv2.LINE_AA)
+    cv2.putText(im, "DEMO", (1120, 800), 0, 6, (20, 20, 24), 26, cv2.LINE_AA)
+    cv2.imwrite(P.out("images", "cover.jpg"), im)
     for k, it in enumerate(P.voice_items()):
         x, words[it["file"]] = speak(it["text"], k)
         sf.write(P.out("audio", "raw", it["file"] + ".wav"), x, SR)

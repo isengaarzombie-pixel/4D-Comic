@@ -126,6 +126,17 @@ class Project:
                 W.append(f"{n}: {words} Woerter, das Bild steht dann ueber 20 Sekunden")
             if need_images and not self.image(s["id"]):
                 E.append(f"{n}: Bild fehlt in images/")
+        c = self.d.get("cover")
+        if c:
+            if c.get("sfx") and c["sfx"] not in X:
+                E.append(f"cover: Geraeusch '{c['sfx']}' fehlt unter sfx")
+            if need_images:
+                if not os.path.exists(self.path(c.get("image", "images/cover.jpg"))):
+                    E.append("cover: Startbild fehlt")
+                if len(c.get("corners") or []) != 4:
+                    E.append("cover: corners fehlen (vier Ecken des obersten Hefts, links oben im Uhrzeigersinn, Anteile 0 bis 1)")
+        else:
+            W.append("Kein Startbild (cover) angegeben, der Film beginnt mit dem Titelflug")
         for k, v in V.items():
             if not v.get("voice_id"):
                 W.append(f"Stimme {k}: voice_id fehlt noch")

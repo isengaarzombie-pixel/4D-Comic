@@ -25,7 +25,7 @@ Lege am Anfang eine Aufgabenliste mit diesen Schritten an. **[STOPP]** heißt: A
 „Worum geht es in deiner Geschichte? Ein Satz genügt.“ Frage danach höchstens drei Dinge, und nur, was fehlt: Wer ist die Hauptfigur und was will sie? Welches Gefühl soll am Ende bleiben? Gibt es etwas, das unbedingt vorkommen muss? Dazu Sprache und ungefähre Länge (Vorgabe: Sprache des Nutzers, 5 bis 8 Minuten). Hat der Nutzer keine Idee, biete drei an, jede in zwei Sätzen.
 
 ### 2. Skript entwickeln [STOPP: Freigabe]
-Lies `docs/01-skript.md`. Schreibe zuerst die Handlung in 8 bis 12 Sätzen, prüfe sie gegen die Logikfragen dort und überarbeite sie, **bevor** du sie zeigst. Zeige Titel, Handlung, Figuren und Schluss, ändere, bis der Nutzer zufrieden ist, und schreibe dann den vollen Sprechtext.
+Lies `docs/01-skript.md`. Schreibe zuerst die Handlung in 8 bis 12 Sätzen, prüfe sie gegen die Logikfragen dort und überarbeite sie, **bevor** du sie zeigst. Der Titel steht in der Sprache des Films. Zeige Titel, Handlung, Figuren und Schluss, ändere, bis der Nutzer zufrieden ist, und schreibe dann den vollen Sprechtext.
 
 ### 3. Stil abfragen [STOPP]
 Biete vier Richtungen passend zur Geschichte an, je ein Satz, dazu „oder schick mir ein Referenzbild“. Beispiele: 70er-Horrorheft mit Tusche und Raster; Noir in Schwarzweiß mit einer Signalfarbe; frankobelgische klare Linie; gemaltes Bronzezeitheft; Manga mit Rasterfolie; Kinderbuch in Gouache. Frage im selben Zug:
@@ -52,6 +52,9 @@ Lies `docs/02-bilder-google-flow.md`. Für **jede** Szene:
 
 Danach die Reihe als Ganzes ansehen: Anschlüsse, Verwechslungen, gleicher Stil. Dann die Originale speichern als `PROJEKT/images/01.jpg`, `02.jpg` …
 
+### 6b. Startbild
+Gehört zu jedem Film. Lies `docs/08-startbild.md`: ein altes Comicheft auf dem Tisch, oben „4D COMIC“, darunter der Titel des Films in seiner Sprache, gezeichnet im Stil des Films. Erzeugen, Buchstabe für Buchstabe prüfen, freigeben (`review PROJEKT cover ok`), nach `images/cover.jpg` legen und die vier Ecken des Hefts eintragen. Den Vorspann baut das Werkzeug.
+
 ### 7. Stimmen, Geräusche, Musik (parallel zu 6)
 Lies `docs/03-ton-elevenlabs.md`. `items` schreibt die Texte, der MCP erzeugt, `fetch` holt ab, `cut` schneidet auf Szenen. Jede Figur bekommt eine eigene Stimme.
 
@@ -68,7 +71,7 @@ python -m comic4d build PROJEKT
 Gehört zu jedem Film, ohne dass der Nutzer danach fragen muss. Lies `docs/07-shorts.md`, wähle drei spannende Stellen, trage sie unter `shorts` ein und baue sie mit `python -m comic4d shorts PROJEKT` (zuerst mit `--bogen` und die Bögen ansehen). Je rund 15 Sekunden Geschichte, Hochformat, offenes Ende, keine Untertitel. Danach folgt automatisch der animierte Hinweis auf den ganzen Film (Handy, Dreieck, Titel, Finger tippt). Trage dafür unter `short_end` den Titel ein, unter dem der Langfilm erscheint.
 
 ### 11. Übergeben
-Video, Shorts, Comicseiten und PDF aus `PROJEKT/out`. Dazu zwei, drei Sätze: Länge, was du geprüft hast, was der Nutzer anhören sollte. Biete eine Änderungsrunde an, aber keine Untertitel.
+Video, Shorts, Comicseiten und PDF aus `PROJEKT/out`, dazu `images/cover.jpg` als Vorschaubild. Dazu zwei, drei Sätze: Länge, was du geprüft hast, was der Nutzer anhören sollte. Biete eine Änderungsrunde an, aber keine Untertitel.
 
 ## Wenn der Nutzer später eine zweite Sprachfassung will
-Neues Projekt, gleiche Szenen und Kamera als Ausgangspunkt. Text neu schreiben statt wörtlich übersetzen, Namen und Schilder anpassen, Anker mit `@wort` auf die neuen Wörter setzen, Stimmen in der Zielsprache wählen. Bei neuer Besetzung brauchen alle Bilder eine neue Prüfung und die Blasen neue Positionen. Auch die Fassung in der neuen Sprache bekommt ihre drei Shorts.
+Neues Projekt, gleiche Szenen und Kamera als Ausgangspunkt. Text neu schreiben statt wörtlich übersetzen, Titel, Namen, Schilder und Startbild anpassen, Anker mit `@wort` auf die neuen Wörter setzen, Stimmen in der Zielsprache wählen. Bei neuer Besetzung brauchen alle Bilder eine neue Prüfung und die Blasen neue Positionen. Auch die Fassung in der neuen Sprache bekommt ihre drei Shorts.

@@ -1,6 +1,7 @@
 """Zeitplan: die Stimme fuehrt, Bild und Geraeusche folgen."""
 import glob, os, re
 import numpy as np
+from . import cover
 from .core import ANCHOR, SR, decode
 
 INTRO = 5.6      # Sekunden Titelflug ueber die Comicwand
@@ -73,6 +74,10 @@ def build(P):
                         bed=s.get("bed"), shake=[(round(at(sh["at"]), 3), sh.get("amount", 1.))] if sh else [],
                         mute=[(round(at(m["from"]), 3), round(at(m["to"]), 3)) for m in s.get("music_mute", [])]))
         t = end
+    c = P.d.get("cover") or {}
+    if c.get("sfx") in M:                                # Umschlag klappt auf
+        m = M[c["sfx"]]
+        pan[0]["sfx"].append((c["sfx"], round(cover.OPEN + .1 - m["on"], 3), 0, m["end"] + .3, c.get("gain", 0)))
     S = dict(T=round(t + OUTRO, 2), pan=pan)
     P.save("schedule.json", S)
     L = [l for p in pan for l in p["lines"]]
