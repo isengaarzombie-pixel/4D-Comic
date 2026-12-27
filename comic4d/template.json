@@ -47,6 +47,23 @@
          "balloon": {"text": "Ist da jemand?", "x": 0.2, "y": 0.16, "w": 0.22, "tail": [0.4, 0.34], "style": "normal"}}
       ],
       "sfx": [{"clip": "knock", "at": "L0@klopfte", "gain": -5}]
+    }],
+  "shorts": [
+    {
+      "slug": "das_klopfen",
+      "music_from": 20,
+      "beats": [
+        {
+          "scene": 2,
+          "to": "wohnte",
+          "shots": [
+            {"from": [0.4, 0.45], "to": [0.5, 0.4], "zoom": [1.0, 1.15]},
+            {"at": "@Haus", "from": [0.7, 0.6], "to": [0.7, 0.7], "zoom": [1.1, 1.4], "cut": "slide"}
+          ],
+          "sfx": [{"clip": "knock", "at": "@klopfte"}]
+        },
+        {"scene": 2, "line": 1, "shots": [{"from": [0.4, 0.4], "zoom": [1.2, 1.4], "cut": "hard"}], "balloon": {"x": 0.5, "y": 0.16, "w": 0.8}}
+      ]
     }
   ]
 }

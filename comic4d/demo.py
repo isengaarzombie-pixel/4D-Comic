@@ -52,7 +52,12 @@ def make(root):
     sc[5].update(act=True, music_mute=[{"from": "L0.end", "to": "end"}], tail=2.)
     d = dict(title="DEMO", slug="demo", end_text="ENDE", style="", voices={"N": {"voice_id": "x"}, "A": {"voice_id": "x"}},
              beds={"wind": {"prompt": "wind"}}, sfx={"hit": {"prompt": "hit", "deep": True}},
-             music=[{"prompt": "a"}, {"prompt": "b"}], scenes=sc)
+             music=[{"prompt": "a"}, {"prompt": "b"}], scenes=sc, shorts=[
+                 dict(slug=f"demo_{k}", music_from=2, tail=k * 1.3, beats=[
+                     dict(scene=a, shots=[{"from": [.4, .5], "to": [.6, .4]}]),
+                     dict(scene=b, shots=[dict(panel="top"), {"panel": "bottom", "from": [.7, .5], "at": "start+0.6"},
+                                          dict(at="end-1.2", cut="hard", shake=0, zoom=[1, 1.3])],
+                          sfx=[dict(clip="hit", at="end-1.2")])]) for k, a, b in ((1, 1, 2), (2, 3, 4), (3, 5, 6))])
     with open(os.path.join(root, "project.json"), "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
     P, words = Project(root), {}

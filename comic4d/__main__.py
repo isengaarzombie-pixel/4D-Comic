@@ -17,7 +17,8 @@ HELP = """Befehle in Arbeitsreihenfolge
   render ORDNER        Video rechnen (nur mit freigegebenen Bildern, sonst --entwurf)
   pages ORDNER         Comicseiten und PDF
   qa ORDNER            Abnahme
-  build ORDNER         cut, schedule, mix, render, pages, qa
+  shorts ORDNER        drei Hochkant-Shorts: shorts ORDNER [slug] [--bogen]  (--bogen: nur Kontrollbogen)
+  build ORDNER         cut, schedule, mix, render, pages, qa, shorts
   demo ORDNER          Testprojekt ohne KI-Dienste erzeugen und bauen"""
 
 
@@ -41,7 +42,10 @@ def main():
         cmd = "build"
     P = Project(root)
     if cmd in ("check", "build"):
+        from . import shorts
         E, W = P.check("--images" in rest or cmd == "build")
+        e, w = shorts.check(P)
+        E, W = E + e, W + w
         for w in W:
             print("Hinweis:", w)
         for e in E:
@@ -51,20 +55,21 @@ def main():
         print(f"{len(P.scenes)} Szenen in Ordnung")
         if cmd == "check":
             return
-    from . import mix, prompts, qa, render, review, schedule, voice
+    from . import mix, prompts, qa, render, review, schedule, shorts, voice
     if sys.argv[1] == "demo":
         for s in P.scenes:
             review.run(P, [str(s["id"]), "ok"])
-    if cmd in ("build", "render") and "--entwurf" not in rest:
+    if cmd in ("build", "render", "shorts") and not {"--entwurf", "--bogen"} & set(rest):
         review.gate(P)
     steps = {
         "prompts": lambda: prompts.run(P), "review": lambda: review.run(P, rest), "items": lambda: voice.items(P), "fetch": lambda: voice.fetch(P, rest),
         "cut": lambda: voice.cut(P), "schedule": lambda: schedule.build(P), "mix": lambda: mix.mix(P),
         "sheet": lambda: render.sheet(P), "still": lambda: render.stills(P, map(float, rest)),
         "render": lambda: render.video(P), "pages": lambda: render.pages(P), "qa": lambda: qa.run(P),
+        "shorts": lambda: shorts.run(P, [a for a in rest if a != "--entwurf"] if cmd == "shorts" else []),
         "part": lambda: render.part(P, int(rest[0]), int(rest[1]), rest[2]),
     }
-    todo = ["cut", "schedule", "mix", "render", "pages", "qa"] if cmd == "build" else [cmd]
+    todo = ["cut", "schedule", "mix", "render", "pages", "qa", "shorts"] if cmd == "build" else [cmd]
     for s in todo:
         if s not in steps:
             raise SystemExit(HELP)

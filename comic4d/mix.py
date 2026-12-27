@@ -111,7 +111,7 @@ def mix(P):
                 x, g = reverb(x, HALL, .14), 1.4
             add(voice, stereo(x), t, g * db(line[key].get("gain", 0)))
     talk = [(a - .12, b + .1) for a, b in spans]
-    quiet = [(0, 5.)] + [(p["lines"][-1][2] + .1, p["end"]) for p in pan if p["end"] - p["lines"][-1][2] > 1.6]
+    quiet = [(0, S.get("intro", 5.))] + [(p["lines"][-1][2] + .1, p["end"]) for p in pan if p["end"] - p["lines"][-1][2] > 1.6]
     duck, sil = curve(talk, .10, .55), curve(quiet, .5, .4)
     mute = curve([m for p in pan for m in p["mute"]], .12, .9)
 
@@ -172,7 +172,7 @@ def mix(P):
     mus *= up(db(-9. - 7. * duck + 1.5 * sil - 24. * mute - 6.5 * hits + D.get("music_gain", 0)))
 
     M = (voice + .95 * fxb + bed + mus) * .7
-    fade(M, .4, 1.6)
+    fade(M, *S.get("fade", (.4, 1.6)))
     sf.write(P.out("work", "mix.wav"), M, SR, subtype="FLOAT")
     d = up(duck)[:, 0] > .8
     print("unter Sprache: Stimme", lev(voice[d]), "Musik", lev(mus[d]), "Geraeusche", lev(fxb[d]), "Atmo", lev(bed[d]), "dB")
@@ -181,6 +181,8 @@ def mix(P):
         e = movavg((x ** 2).mean(1), 9600)
         i = int(t * SR) + int(e.argmax())
         lo, hi = max(0, i - 4800), i + 4800
+        if lo >= len(M) - 480:
+            continue
         own = np.zeros((hi - lo, 2), np.float32)
         s0 = lo - int(t * SR)
         seg = x[max(0, s0):s0 + hi - lo]

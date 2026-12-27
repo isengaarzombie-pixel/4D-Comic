@@ -1,6 +1,6 @@
 ---
 name: 4d-comic
-description: Führt den Nutzer von der Storyidee bis zum fertigen Comic-Video (16:9, eigene Stimmen je Figur, Geräusche, Musik, Kameraflug über eine Comicwand). Nutzen, wenn jemand ein Comic-Video, einen vertonten Comic oder eine Bildergeschichte als Film machen will.
+description: Führt den Nutzer von der Storyidee bis zum fertigen Comic-Video samt drei Hochkant-Shorts (16:9 und 9:16, eigene Stimmen je Figur, Geräusche, Musik, Kameraflug über eine Comicwand). Nutzen, wenn jemand ein Comic-Video, einen vertonten Comic oder eine Bildergeschichte als Film machen will.
 ---
 
 # 4D-Comic: Anleitung für das LLM
@@ -62,10 +62,13 @@ Lies `docs/04-kamera-und-blasen.md`. Erst jetzt, mit den fertigen Bildern vor Au
 ```
 python -m comic4d build PROJEKT
 ```
-Lies `docs/05-abnahme.md`. Bei langen Filmen rechnet das Rendern länger als manche Zeitgrenze; dann in Hälften oder im Hintergrund.
+`build` rechnet auch die Shorts, falls sie schon eingetragen sind. Lies `docs/05-abnahme.md`. Bei langen Filmen rechnet das Rendern länger als manche Zeitgrenze; dann in Hälften oder im Hintergrund.
 
-### 10. Übergeben
-Video, Comicseiten und PDF aus `PROJEKT/out`. Dazu zwei, drei Sätze: Länge, was du geprüft hast, was der Nutzer anhören sollte. Biete eine Änderungsrunde an, aber keine Untertitel.
+### 10. Drei Shorts
+Gehört zu jedem Film, ohne dass der Nutzer danach fragen muss. Lies `docs/07-shorts.md`, wähle drei spannende Stellen, trage sie unter `shorts` ein und baue sie mit `python -m comic4d shorts PROJEKT` (zuerst mit `--bogen` und die Bögen ansehen). Je rund 15 Sekunden, Hochformat, offenes Ende, keine Untertitel.
+
+### 11. Übergeben
+Video, Shorts, Comicseiten und PDF aus `PROJEKT/out`. Dazu zwei, drei Sätze: Länge, was du geprüft hast, was der Nutzer anhören sollte. Biete eine Änderungsrunde an, aber keine Untertitel.
 
 ## Wenn der Nutzer später eine zweite Sprachfassung will
-Neues Projekt, gleiche Szenen und Kamera als Ausgangspunkt. Text neu schreiben statt wörtlich übersetzen, Namen und Schilder anpassen, Anker mit `@wort` auf die neuen Wörter setzen, Stimmen in der Zielsprache wählen. Bei neuer Besetzung brauchen alle Bilder eine neue Prüfung und die Blasen neue Positionen.
+Neues Projekt, gleiche Szenen und Kamera als Ausgangspunkt. Text neu schreiben statt wörtlich übersetzen, Namen und Schilder anpassen, Anker mit `@wort` auf die neuen Wörter setzen, Stimmen in der Zielsprache wählen. Bei neuer Besetzung brauchen alle Bilder eine neue Prüfung und die Blasen neue Positionen. Auch die Fassung in der neuen Sprache bekommt ihre drei Shorts.

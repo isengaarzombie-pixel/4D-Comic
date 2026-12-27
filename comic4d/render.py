@@ -2,7 +2,7 @@
 import bisect, math, os, random, subprocess, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from .core import AR, SRC_H as SH, SRC_W as SW
+from .core import AR, SRC_H, SRC_W, SRC_H as SH, SRC_W as SW
 from .layout import layout
 
 cv2.setNumThreads(1)
@@ -237,11 +237,12 @@ class Renderer:
                 c = q
         return L + [c]
 
-    def balloon(self, n, b):
+    def balloon(self, n, b, box=None, size=None):
         """Blase in Quellbild-Pixeln. Liefert Farbe, Alpha, linke obere Ecke, Ankerpunkt."""
-        x0, y0, cw, ch = self.crops[n]
+        SW, SH = (box[2], box[3]) if box else (SRC_W, SRC_H)       # box: anderes Format, z. B. Shorts
+        x0, y0, cw, ch = box or self.crops[n]
         st, k = b.get("style", "normal"), 2
-        fs = (.034 if st == "shout" else .0212) * cw
+        fs = (size or (.034 if st == "shout" else .0212)) * cw
         f = font({"shout": LOUD, "whisper": SOFT}.get(st, TALK), fs)
         mw = b.get("w", .25) * SW * .74
         L = self.wrap(b["text"], f, mw)

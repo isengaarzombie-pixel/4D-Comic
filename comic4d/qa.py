@@ -33,4 +33,5 @@ def run(P):
     test("keine schwarzen Stellen", not blk, str(blk or ""))
     test("alle Bilder vorhanden", all(P.image(s["id"]) for s in P.scenes))
     print("Jetzt noch ansehen: work/sheets und ein paar Einzelbilder. Den Ton hoert am Ende ein Mensch ab.")
-    raise SystemExit(1 if bad else 0)
+    if bad:
+        raise SystemExit(1)
