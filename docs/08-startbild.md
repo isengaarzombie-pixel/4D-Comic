@@ -26,11 +26,11 @@ Jeder Film beginnt mit einem Foto: ein Stapel alter Comichefte auf einem Holztis
 ## Ablauf
 
 1. Titel mit dem Nutzer festlegen, **in der Sprache des Films**.
-2. `prompts` schreibt den fertigen Prompt unter „Startbild“. Erzeugen mit Nano Banana 3, 16:9, wenn möglich in 4K, denn die Kamera fährt nah heran.
+2. `prompts` schreibt den fertigen Prompt unter „Startbild“. Erzeugen in Google Flow mit Nano Banana 3, 16:9, in der höchsten verfügbaren Auflösung, denn die Kamera fährt nah heran.
 3. Einzeln prüfen: `python -m comic4d review PROJEKT cover ok` oder `fix "Grund"`. **Jeden Buchstaben mitlesen**, auch Umlaute, und nachsehen, ob die Hauptfigur wie im Besetzungsblatt aussieht. Liegt das oberste Heft ganz im Bild, mit dem Rücken links?
 4. Nach `images/cover.jpg` speichern und die vier Ecken am Bild ablesen: groß ansehen, Pixel notieren, durch Breite und Höhe teilen.
 5. `python -m comic4d still PROJEKT 1.5 3 3.4 4.3` zeigt die wichtigen Momente. Steht der Umschlag beim Aufklappen schief oder bleibt ein Rand stehen, stimmen die Ecken nicht.
 
 ## Zweite Sprachfassung
 
-Nicht neu erzeugen, sondern das erste Bild bearbeiten lassen, dann gehören beide zusammen: `Edit this photo. Change only the title to "...", the text on the paper strip to "..." and the detective to ... Keep everything else exactly unchanged.` Die Ecken bleiben gleich.
+Nicht neu erzeugen, sondern das erste Bild im Flow-Bildeditor bearbeiten lassen, dann gehören beide zusammen: `Edit this photo. Change only the title to "...", the text on the paper strip to "..." and the detective to ... Keep everything else exactly unchanged.` Die Ecken bleiben gleich.
