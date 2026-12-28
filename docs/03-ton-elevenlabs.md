@@ -26,6 +26,8 @@ Geräusche und Musik genauso mit den passenden Modellen. Nie denselben Auftrag b
 
 ## Geräusche
 
+Erst in der [Sound-Bibliothek](09-sound-bibliothek.md) suchen, nur Fehlendes erzeugen.
+
 Weniger, dafür genau. Ein Geräusch sitzt auf dem **Wort**, das es auslöst, oder auf dem Moment, in dem das Bild ankommt.
 
 - Prompt: ein Vorgang, Material, Entfernung, „dry, no music, no voices“. „Three slow knocks on an old oak door, close, dry“ statt „scary door sound“.

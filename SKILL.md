@@ -56,7 +56,7 @@ Danach die Reihe als Ganzes ansehen: Anschlüsse, Verwechslungen, gleicher Stil.
 Gehört zu jedem Film. Lies `docs/08-startbild.md`: ein altes Comicheft auf dem Tisch, oben „4D COMIC“, darunter der Titel des Films in seiner Sprache, gezeichnet im Stil des Films. Erzeugen, Buchstabe für Buchstabe prüfen, freigeben (`review PROJEKT cover ok`), nach `images/cover.jpg` legen und die vier Ecken des Hefts eintragen. Den Vorspann baut das Werkzeug.
 
 ### 7. Stimmen, Geräusche, Musik (parallel zu 6)
-Lies `docs/03-ton-elevenlabs.md`. `items` schreibt die Texte, der MCP erzeugt, `fetch` holt ab, `cut` schneidet auf Szenen. Jede Figur bekommt eine eigene Stimme.
+Lies `docs/03-ton-elevenlabs.md` und `docs/09-sound-bibliothek.md`. **Zuerst in die Sound-Bibliothek schauen, dann erst erzeugen:** `python -m comic4d library PROJEKT` findet die Bibliothek des Nutzers oder legt eine an, falls es noch keine gibt, und schlägt zu jedem Geräusch passende vorhandene vor. Was genau passt, mit `take` übernehmen. `items` schreibt für den Rest die Texte, der MCP erzeugt, `fetch` holt ab, `cut` schneidet auf Szenen. Jede Figur bekommt eine eigene Stimme.
 
 ### 8. Sprechblasen, Schilder, Kamera
 Lies `docs/04-kamera-und-blasen.md`. Erst jetzt, mit den fertigen Bildern vor Augen, Positionen festlegen. `schedule`, dann `sheet` und jede Szene auf dem Kontrollbogen ansehen: verdeckt eine Blase ein Gesicht? Zeigt der Pfeil auf den richtigen Mund?
@@ -70,7 +70,10 @@ python -m comic4d build PROJEKT
 ### 10. Drei Shorts
 Gehört zu jedem Film, ohne dass der Nutzer danach fragen muss. Lies `docs/07-shorts.md`, wähle drei spannende Stellen, trage sie unter `shorts` ein und baue sie mit `python -m comic4d shorts PROJEKT` (zuerst mit `--bogen` und die Bögen ansehen). Je rund 15 Sekunden Geschichte, Hochformat, offenes Ende, keine Untertitel. Danach folgt automatisch der animierte Hinweis auf den ganzen Film (Handy, Dreieck, Titel, Finger tippt). Trage dafür unter `short_end` den Titel ein, unter dem der Langfilm erscheint.
 
-### 11. Übergeben
+### 11. Neue Sounds aufheben
+`python -m comic4d library PROJEKT save` legt alle neu erzeugten Geräusche, Atmosphären und Musikstücke in die Bibliothek. Liegt sie auf dem PC des Nutzers, kommt der neue Stand dorthin zurück.
+
+### 12. Übergeben
 Video, Shorts, Comicseiten und PDF aus `PROJEKT/out`, dazu `images/cover.jpg` als Vorschaubild. Dazu zwei, drei Sätze: Länge, was du geprüft hast, was der Nutzer anhören sollte. Biete eine Änderungsrunde an, aber keine Untertitel.
 
 ## Wenn der Nutzer später eine zweite Sprachfassung will

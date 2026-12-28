@@ -30,6 +30,8 @@ Es fragt dich nach deiner Idee, entwickelt daraus ein Skript, lässt dich den St
 - ein Google-Konto mit Zugang zu **Google Flow**; ein anderes Bildwerkzeug geht auch
 - Python 3.10 oder neuer, `ffmpeg` und `curl`
 
+**Sound-Bibliothek:** Geräusche, Atmosphären und Musik landen nach jedem Film in einem Ordner „Sound Bibliothek“ auf deinem Rechner, mit Übersicht zum Suchen und Anhören. Beim nächsten Film sucht das LLM zuerst dort und erzeugt nur, was fehlt. Gibt es noch keine Bibliothek, legt es eine an. Deine Sounds werden nicht in dieses Repo hochgeladen.
+
 Bilder und Stimmen verbrauchen das Kontingent deiner Konten. Flow hat ein Nutzungslimit: Ein Film mit 50 und mehr Bildern kann sich auf zwei Tage verteilen.
 
 ## Ohne KI-Dienste ausprobieren
@@ -46,7 +48,7 @@ Baut in wenigen Minuten ein kurzes Testvideo mit Platzhalterbildern und Testtön
 | | |
 |---|---|
 | [`SKILL.md`](SKILL.md) | Ablauf und Regeln für das LLM |
-| [`docs/`](docs) | Skript, Bilder, Ton, Kamera, Abnahme, Shorts, Startbild, alle Felder der Projektdatei |
+| [`docs/`](docs) | Skript, Bilder, Ton, Kamera, Abnahme, Shorts, Startbild, Sound-Bibliothek, alle Felder der Projektdatei |
 | [`comic4d/`](comic4d) | das Werkzeug: Bildabnahme, Schnitt, Zeitplan, Mischung, Rendern, Prüfung |
 | [`tools/flow_helper.js`](tools/flow_helper.js) | Helfer für Google Flow |
 
@@ -56,4 +58,4 @@ Schriften: Bangers und Comic Neue, SIL Open Font License, Lizenztexte in `comic4
 
 ---
 
-**English:** 4D-Comic lets an LLM guide you from a one-line story idea to a finished, fully voiced comic video. It interviews you, writes the script, creates images in Google Flow (Nano Banana 3), inspects every image one by one and fixes mistakes in Flow's image editor, generates voices, effects and music through the ElevenLabs MCP connector, then edits, mixes and renders. Every film also gets three vertical shorts of about 15 seconds, rebuilt from the same material. No subtitles. The instructions are in German; the LLM talks to you in your language. Start with `SKILL.md`.
+**English:** 4D-Comic lets an LLM guide you from a one-line story idea to a finished, fully voiced comic video. It interviews you, writes the script, creates images in Google Flow (Nano Banana 3), inspects every image one by one and fixes mistakes in Flow's image editor, generates voices, effects and music through the ElevenLabs MCP connector, then edits, mixes and renders. Every film also gets three vertical shorts of about 15 seconds, rebuilt from the same material. Sounds are kept in a local library and reused in the next film. No subtitles. The instructions are in German; the LLM talks to you in your language. Start with `SKILL.md`.

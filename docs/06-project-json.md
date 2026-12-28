@@ -12,8 +12,9 @@ Eine fertige Vorlage legt `init` an. Positionen sind Anteile von 0 bis 1, Pegel 
 | `style` | Stilbeschreibung, steht in jedem Bildprompt |
 | `cast` | `name` (GROSS), `role`, `look`, `keep` (Satz, der angehängt wird, sobald die Figur in der Szene vorkommt) |
 | `voices` | Kürzel → `name`, `voice_id` |
-| `beds` | Atmosphären → `prompt`, `level` (um −36), `seconds` |
-| `sfx` | Geräusche → `prompt`, `seconds`, `boost`, `deep` (tiefe Schläge), `reverb` |
+| `library` | Pfad zur Sound-Bibliothek, nur nötig, wenn sie nicht neben oder über dem Projektordner liegt |
+| `beds` | Atmosphären → `prompt`, `level` (um −36), `seconds`; für die Bibliothek `title`, `tags` |
+| `sfx` | Geräusche → `prompt`, `seconds`, `boost`, `deep` (tiefe Schläge), `reverb`; für die Bibliothek `title`, `category`, `tags` |
 | `music` | je Akt `prompt`, `seconds` |
 | `scenes` | siehe unten |
 | `cover` | Startbild und Vorspann, siehe [08-startbild.md](08-startbild.md) |

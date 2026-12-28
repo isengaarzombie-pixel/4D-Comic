@@ -16,15 +16,23 @@ def items(P):
         for i in range(0, len(L), 18):   # hoechstens 18 je Liste, sonst fehlen Ergebnisse in der Statusabfrage
             out["voice"].append(dict(who=who, name=v.get("name", who), voice_id=v.get("voice_id"),
                                      items=[{"text": x["text"]} for x in L[i:i + 18]]))
+    da = 0
     for kind in ("sfx", "beds"):
         for k, v in P.d.get(kind, {}).items():
+            if os.path.exists(P.path(kind, k + ".mp3")):     # aus der Bibliothek oder schon geladen
+                da += 1
+                continue
             out["sfx"].append(dict(name=k, kind=kind, prompt=v["prompt"], seconds=v.get("seconds", 22 if kind == "beds" else 4)))
     for i, m in enumerate(P.d.get("music", [])):
+        if os.path.exists(P.path("music", f"act{i + 1}.mp3")):
+            da += 1
+            continue
         out["music"].append(dict(name=f"act{i + 1}", prompt=m["prompt"], seconds=m.get("seconds", 150)))
     P.save("items.json", out)
     chars = sum(len(x["text"]) for v in out["voice"] for x in v["items"])
     print(f"{sum(len(v['items']) for v in out['voice'])} Sprachaufnahmen ({chars} Zeichen), "
-          f"{len(out['sfx'])} Geraeusche und Atmos, {len(out['music'])} Musikstuecke -> work/items.json")
+          f"{len(out['sfx'])} Geraeusche und Atmos, {len(out['music'])} Musikstuecke -> work/items.json"
+          + (f" ({da} Klaenge schon vorhanden, werden nicht neu erzeugt)" if da else ""))
 
 
 def fetch(P, files):

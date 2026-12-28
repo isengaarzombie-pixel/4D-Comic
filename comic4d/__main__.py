@@ -7,6 +7,7 @@ HELP = """Befehle in Arbeitsreihenfolge
   check ORDNER         project.json pruefen (mit --images auch die Bilder)
   prompts ORDNER       Bildprompts ausgeben
   review ORDNER        Bilder einzeln pruefen: review ORDNER 7 ok | review ORDNER 7 fix "Grund"
+  library ORDNER       Sound-Bibliothek finden oder anlegen, Vorschlaege: library ORDNER [take KEY=NAME ..|save]
   items ORDNER         Texte fuer Stimme, Geraeusche und Musik ausgeben
   fetch ORDNER DATEI.. gespeicherte ElevenLabs-Antworten auswerten und Audio laden
   cut ORDNER           Sprachaufnahmen auf Szenen schneiden
@@ -55,7 +56,7 @@ def main():
         print(f"{len(P.scenes)} Szenen in Ordnung")
         if cmd == "check":
             return
-    from . import mix, prompts, qa, render, review, schedule, shorts, voice
+    from . import library, mix, prompts, qa, render, review, schedule, shorts, voice
     if sys.argv[1] == "demo":
         for s in P.scenes:
             review.run(P, [str(s["id"]), "ok"])
@@ -63,7 +64,7 @@ def main():
     if cmd in ("build", "render", "shorts") and not {"--entwurf", "--bogen"} & set(rest):
         review.gate(P)
     steps = {
-        "prompts": lambda: prompts.run(P), "review": lambda: review.run(P, rest), "items": lambda: voice.items(P), "fetch": lambda: voice.fetch(P, rest),
+        "prompts": lambda: prompts.run(P), "review": lambda: review.run(P, rest), "library": lambda: library.run(P, rest), "items": lambda: voice.items(P), "fetch": lambda: voice.fetch(P, rest),
         "cut": lambda: voice.cut(P), "schedule": lambda: schedule.build(P), "mix": lambda: mix.mix(P),
         "sheet": lambda: render.sheet(P), "still": lambda: render.stills(P, map(float, rest)),
         "render": lambda: render.video(P), "pages": lambda: render.pages(P), "qa": lambda: qa.run(P),

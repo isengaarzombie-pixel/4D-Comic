@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound-Bibliothek</title>
+<style>
+:root{--bg:#17151b;--fl:#211e27;--li:#38333f;--tx:#efe9dc;--mu:#a9a1b0;--ak:#f3c62f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--li);padding:16px 20px 12px;z-index:2}
+.w{max-width:1000px;margin:auto}h1{font-size:22px;margin:0 0 10px}h1 small{color:var(--mu);font-weight:400;font-size:15px;margin-left:8px}
+.z{display:flex;gap:10px;flex-wrap:wrap}input,select{background:var(--fl);color:var(--tx);border:1px solid var(--li);border-radius:8px;padding:10px 12px;font:inherit}
+input{flex:1 1 260px;min-width:0}select{max-width:100%}:focus-visible{outline:2px solid var(--ak);outline-offset:2px}
+main{padding:6px 20px 60px}h2{font-size:17px;color:var(--ak);margin:26px 0 6px}
+.s{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--li)}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--fl);border:1px solid var(--li);border-radius:8px}
+.p{width:44px;height:44px;border-radius:50%;font-size:15px}.an .p{background:var(--ak);color:#17151b}
+.t{font-weight:600}.d{color:var(--mu);font-size:14px;overflow-wrap:anywhere}.n{padding:7px 10px;font:14px ui-monospace,Consolas,monospace;max-width:230px;overflow-wrap:anywhere;text-align:left}
+.leer{color:var(--mu);padding:30px 0}@media(max-width:640px){.s{grid-template-columns:44px 1fr}.n{grid-column:2;justify-self:start}}
+</style></head><body>
+<header><div class="w"><h1>Sound-Bibliothek<small id="z"></small></h1><div class="z">
+<input id="q" type="search" placeholder="Suchen, z. B. Tür, Schritte, Telefon" aria-label="Suchen"><select id="k" aria-label="Kategorie"><option value="">Alle Kategorien</option></select></div></div></header>
+<main><div class="w" id="l"></div></main>
+<script>
+const D=/*DATEN*/[];
+const $=i=>document.getElementById(i),A=new Audio();let an=null;
+const kat=s=>s.datei.split('/')[0],kn=k=>k.slice(3).replace('Atmosphaeren','Atmosphären').replace('Tueren','Türen').replace('Geraete','Geräte').replace('Gegenstaende','Gegenstände');
+const um=t=>t.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+[...new Set(D.map(kat))].sort().forEach(k=>$('k').add(new Option(kn(k),k)));
+function aus(){if(an){an.classList.remove('an');const b=an.querySelector('.p');b.textContent='▶';b.setAttribute('aria-label','Abspielen');an=null}A.pause()}
+A.onended=aus;
+function zeit(s){return s==null?'':s<60?String(s.toFixed(1)).replace('.',',')+' s':Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')+' min'}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function bau(){aus();const W=um($('q').value).split(/\s+/).filter(Boolean),k=$('k').value,L=$('l');L.textContent='';let v='',n=0;
+ for(const s of D){if(k&&kat(s)!==k)continue;const t=um([s.name,s.titel,(s.tags||[]).join(' '),s.prompt,s.projekt,s.datei].join(' '));if(!W.every(w=>t.includes(w)))continue;
+  n++;if(kat(s)!==v){v=kat(s);L.append(el('h2','',kn(v)))}
+  const r=el('div','s'),p=el('button','p','▶'),m=el('div'),c=el('button','n',s.name);p.setAttribute('aria-label','Abspielen');c.title='Namen kopieren';
+  m.append(el('div','t',s.titel),el('div','d',[zeit(s.dauer),(s.tags||[]).join(', '),s.projekt].filter(Boolean).join(' · ')));
+  p.onclick=()=>{const w=an===r;aus();if(w)return;A.src=s.datei.split('/').map(encodeURIComponent).join('/');A.play();an=r;r.classList.add('an');p.textContent='■';p.setAttribute('aria-label','Stopp')};
+  c.onclick=()=>{const f=()=>{c.textContent='kopiert';setTimeout(()=>c.textContent=s.name,900)};navigator.clipboard?navigator.clipboard.writeText(s.name).then(f,()=>{}):f()};
+  r.append(p,m,c);L.append(r)}
+ if(!n)L.append(el('p','leer','Nichts gefunden. Versuch ein anderes Wort oder alle Kategorien.'));$('z').textContent=n+' Sounds'}
+$('q').oninput=$('k').onchange=bau;bau();
+</script></body></html>
