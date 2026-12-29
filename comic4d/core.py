@@ -126,11 +126,8 @@ class Project:
                 W.append(f"{n}: {words} Woerter, das Bild steht dann ueber 20 Sekunden")
             if need_images and not self.image(s["id"]):
                 E.append(f"{n}: Bild fehlt in images/")
-        from .layout import pages
-        solo = [p[0] for p in pages(self) if len(p) == 1 and not self.by_id[p[0]].get("splash")]
-        if solo:
-            W.append(f"Szene {', '.join(map(str, solo))} steht allein auf einer Seite und kostet ein ganzes Bild: "
-                     "Szenenzahl anpassen, damit Seiten mit 4 oder 5 Panels aufgehen")
+        from . import layout, prompts
+        W += layout.problems(self) + prompts.shots(self)
         c = self.d.get("cover")
         if c:
             if c.get("sfx") and c["sfx"] not in X:

@@ -26,7 +26,7 @@ Schreibe zwei Probeszenen von je einer halben bis einer Minute, als fertigen Dia
 | Text je Szene | 25 bis 35 Wörter |
 | Dialog je Szene | zwei bis vier kurze Zeilen; mehr als zwei Sprecher je Bild werden unübersichtlich |
 | Szenen | rund 4 bis 5 je Minute; jede Szene ist ein Panel |
-| Seiten | 4 oder 5 Szenen je Comicseite, also 4, 5, 8, 9, 10 oder ab 12 Szenen; bei 6, 7 und 11 blieben Einzelbilder übrig |
+| Seiten | 3 bis 6 Szenen je Comicseite, meist 4 oder 5, mit ungleich großen Panels |
 | Sprachanteil | 70 bis 80 Prozent, der Rest gehört Bild, Geräusch und Musik |
 | Sprechblase | höchstens 8 bis 10 Wörter, sonst nur der Kern des Satzes |
 

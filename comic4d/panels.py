@@ -1,7 +1,10 @@
 """Erzeugte Comicseiten in Einzelpanels schneiden: pages/SEITE 01.jpg -> images/01.jpg, 02.jpg ..."""
 import glob, os, re
 import cv2, numpy as np
-from .layout import pages
+from .layout import page_layouts, pages, split
+
+DW = 1360           # Arbeitsbreite fuer die Suche nach Stegen
+SLACK = .13         # so weit darf ein Steg neben der bestellten Stelle liegen (Anteil der Teilflaeche)
 
 
 def find(P, nr):
@@ -13,44 +16,90 @@ def find(P, nr):
     return hit[0] if hit else None
 
 
-def gutter(g, lo, hi, what):
-    """Hellste, gleichmaessigste Linie quer zu Achse 0 zwischen lo und hi. Liefert Anfang und Ende des Stegs."""
-    s = g[lo:hi].std(1) - .35 * g[lo:hi].mean(1)
-    a = b = lo + int(np.argmin(s))
-    ref = np.median(g[a])
-
-    def ok(i):
-        return 0 <= i < len(g) and np.mean(np.abs(g[i] - ref) < 26) > .9
-    if ref < 120 or not ok(a):
-        raise ValueError(what)
-    while ok(a - 1):
-        a -= 1
-    while ok(b + 1):
-        b += 1
-    return a, b
+def masks(im):
+    """Papier (Farbe des Seitenrands) und dunkle Linien."""
+    g = cv2.GaussianBlur(im, (3, 3), 0).astype(np.int16)
+    e = max(3, int(.008 * im.shape[1]))
+    paper = np.median(np.concatenate([g[:e].reshape(-1, 3), g[-e:].reshape(-1, 3), g[:, :e].reshape(-1, 3), g[:, -e:].reshape(-1, 3)]), 0)
+    if paper.mean() < 120:
+        raise ValueError("kein heller Seitenrand")
+    return np.abs(g - paper).max(2) < 40, g.mean(2) < .45 * paper.mean()
 
 
-def boxes(im, k):
-    """Panelflaechen einer Seite mit 4 (2+2) oder 5 (2+3) Panels in Lesereihenfolge, ohne Rahmenlinie."""
-    H, W = im.shape[:2]
-    g = cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (3, 3), 0).astype(np.float32)
-    u, y, out = int(.005 * W), .5 if k == 4 else .6, []
-    top = gutter(g, 0, int(.05 * H), "oberer Rand")[1]
-    mid = gutter(g, int((y - .09) * H), int((y + .09) * H), "Steg zwischen den Reihen")
-    bot = gutter(g, int(.95 * H), H, "unterer Rand")[0]
-    for (a, b), n, row in ((top, mid[0]), 2, "oben"), ((mid[1], bot), k - 2, "unten"):
-        q = g[a + u:b - u].T
-        xs = [gutter(q, 0, int(.05 * W), "linker Rand " + row)[1]]
-        for j in range(1, n):
-            xs += gutter(q, int((j / n - .07) * W), int((j / n + .07) * W), f"Steg {j} in der Reihe {row}")
-        xs.append(gutter(q, int(.95 * W), W, "rechter Rand " + row)[0])
-        out += [(xs[2 * j] + u, a + u, xs[2 * j + 1] - u, b - u) for j in range(n)]
+def gutters(pap, ink, W, what):
+    """Stege quer zu Achse 0. Ein Steg ist durchgehend Papier und auf beiden Seiten von Rahmenlinien begleitet;
+    daran unterscheidet er sich von leerem Himmel in einem Panel."""
+    n, row, reach = len(pap), pap.mean(1), int(.012 * DW)
+    runs, i = [], 0
+    while i < n:
+        if row[i] > .9:
+            j = i
+            while j < n and row[j] > .9:
+                j += 1
+            a, b = ink[max(0, i - reach):i + 2], ink[j - 2:j + reach]
+            if i > 0 and j < n and j - i < .045 * DW and min(a.any(0).mean(), b.any(0).mean()) > .7:
+                runs.append((i + j) / 2)
+            i = j
+        else:
+            i += 1
+    out = []
+    for k, e in enumerate(np.cumsum(W)[:-1]):
+        c = [r for r in runs if abs(r / n - e) < SLACK and (not out or r > out[-1])]
+        if not c:
+            raise ValueError(f"Steg {k + 1} {what} nicht gefunden")
+        out.append(min(c, key=lambda r: abs(r / n - e)))
+    lo, hi = ([0] + out), (out + [n])
+    extra = [r for r in runs if r not in out and .04 * n < r < .96 * n]
+    if extra:
+        raise ValueError(f"mehr Stege als bestellt {what}")
+    return [(int(a), int(b)) for a, b in zip(lo, hi)]
+
+
+def inner(pap, ink):
+    """Innenkante der Rahmenlinie an allen vier Seiten einer Zelle. Vertraegt wackelige Linien und kleine Ueberstaende."""
+    box = []
+    for turn in range(4):                                  # links, oben, rechts, unten
+        p, k = (pap, ink) if turn == 0 else (pap.T, ink.T) if turn == 1 else (pap[:, ::-1], ink[:, ::-1]) if turn == 2 else (pap[::-1].T, ink[::-1].T)
+        h, w = p.shape
+        d, lim = [], int(.35 * w)
+        for y in range(int(.06 * h), int(.94 * h)):
+            q = np.flatnonzero(k[y, :lim])                 # erste dunkle Stelle = Rahmen
+            if len(q) and (q[0] == 0 or p[y, :q[0]].mean() > .5):
+                x = q[0]
+                while x < lim and k[y, x] and x - q[0] < .009 * DW:
+                    x += 1
+                d.append(x)
+        if len(d) < .3 * h:
+            raise ValueError("Panelrahmen nicht erkannt")
+        m = np.median(d)
+        box.append(int(np.percentile([x for x in d if abs(x - m) < .012 * DW], 92)) + 2)
+    return box[0], box[1], pap.shape[1] - box[2], pap.shape[0] - box[3]
+
+
+def boxes(im, node):
+    """Panelflaechen in Lesereihenfolge, ohne Rahmenlinie."""
+    k = im.shape[1] / DW
+    pap, ink = masks(cv2.resize(im, (DW, round(im.shape[0] / k)), interpolation=cv2.INTER_AREA))
+    out = []
+
+    def go(node, x0, y0, x1, y1, where):
+        p, i = pap[y0:y1, x0:x1], ink[y0:y1, x0:x1]
+        if not node:
+            a, b, c, d = inner(p, i)
+            out.append(tuple(int(round(v * k)) for v in (x0 + a, y0 + b, x0 + c, y0 + d)))
+            return
+        d, W, K = split(node)
+        rows = d == "rows"
+        for j, ((a, b), c) in enumerate(zip(gutters(p if rows else p.T, i if rows else i.T, W, f"zwischen {'Reihen' if rows else 'Spalten'} {where}"), K)):
+            sub = f"in {'Reihe' if rows else 'Spalte'} {j + 1}"
+            go(c, *((x0, y0 + a, x1, y0 + b) if rows else (x0 + a, y0, x0 + b, y1)), sub)
+    go(node, 0, 0, pap.shape[1], pap.shape[0], "der Seite")
     return out
 
 
 def run(P):
     miss, bad = [], []
-    for nr, ids in enumerate(pages(P), 1):
+    for nr, (ids, lay) in enumerate(zip(pages(P), page_layouts(P)), 1):
         f = find(P, nr)
         if not f:
             miss.append(nr)
@@ -59,17 +108,21 @@ def run(P):
         try:
             if im is None:
                 raise ValueError("Datei nicht lesbar")
-            B = [(0, 0, im.shape[1], im.shape[0])] if len(ids) == 1 else boxes(im, len(ids))
+            if im.shape[1] < 2400:
+                print(f"Hinweis: Seite {nr} ist nur {im.shape[1]} Bildpunkte breit. Fuer den Film in 2K oder groesser herunterladen.")
+            B = boxes(im, lay) if lay else [(0, 0, im.shape[1], im.shape[0])]
         except ValueError as e:
             bad.append(f"Seite {nr}: {e}")
             continue
         for sid, (x0, y0, x1, y1) in zip(ids, B):
-            for old in filter(None, [P.image(sid)]):
+            old = P.image(sid)
+            if old:
                 os.remove(old)
             cv2.imwrite(P.out("images", f"{sid:02d}.jpg"), im[y0:y1, x0:x1], [1, 95])
         print(f"Seite {nr}: " + ", ".join(f"Szene {s} {b[2] - b[0]}x{b[3] - b[1]}" for s, b in zip(ids, B)))
     if miss:
         print("Es fehlen noch Seiten in pages/:", ", ".join(map(str, miss)))
     if bad:
-        raise SystemExit("NICHT geschnitten, erwartete Panelaufteilung nicht gefunden:\n  " + "\n  ".join(bad)
-                         + "\nSeite ansehen: Stimmt die Zahl der Panels, sind die Stege hell, gerade und leer?")
+        raise SystemExit("NICHT geschnitten, bestellte Aufteilung nicht gefunden:\n  " + "\n  ".join(bad)
+                         + "\nSeite ansehen: Stimmen Zahl und Anordnung der Panels, sind die Stege hell, gerade und leer? "
+                           "Ist die Seite gut, aber anders aufgeteilt, das layout der Seite anpassen statt neu zu erzeugen.")

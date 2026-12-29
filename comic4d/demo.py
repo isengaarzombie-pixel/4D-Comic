@@ -1,6 +1,7 @@
 """Testprojekt mit gezeichneten Platzhaltern und kuenstlicher Stimme: prueft die ganze Kette ohne KI-Dienste."""
 import json, os
 import cv2, numpy as np, soundfile as sf
+from . import layout, panels, prompts
 from .core import SR, Project, strip_tags
 
 TXT = ["Dies ist die erste Szene. Sie zeigt nur eine Flaeche und einen Mond. Mehr braucht der Test nicht.",
@@ -9,6 +10,10 @@ TXT = ["Dies ist die erste Szene. Sie zeigt nur eine Flaeche und einen Mond. Meh
        "In der vierten Szene knallt eine Tuer, genau auf dem richtigen Wort.",
        "Die fuenfte Szene schliesst die Seite ab und fuehrt in den zweiten Akt.",
        "Zum Schluss sehen wir die ganze Wand. Damit endet der Test."]
+
+
+CAM = ["wide shot, high angle, a moon", "close-up, low angle, a moon", "medium shot, eye level, a moon",
+       "extreme close-up, from behind, a moon", "wide shot, low angle, a moon", "wide shot, bird's-eye view, a moon"]
 
 
 def babble(n, seed):
@@ -35,12 +40,26 @@ def speak(text, seed):
     return np.concatenate(out), words
 
 
+def drawing(i, w, h):
+    g = np.linspace(0, 1, h)[:, None, None]
+    c0, c1 = np.random.RandomState(i).randint(20, 110, 3), np.random.RandomState(i + 50).randint(70, 210, 3)
+    im = np.broadcast_to(c0 * (1 - g) + c1 * g, (h, w, 3)).astype(np.uint8).copy()
+    cv2.circle(im, (int(w * .6), int(h * .33)), min(w, h) // 7, (215, 235, 245), -1, cv2.LINE_AA)
+    q = np.array([[0, 1], [.26, .59], [.44, .78], [.7, .52], [1, .85], [1, 1]]) * (w, h)
+    cv2.fillPoly(im, [q.astype(np.int32)], (25, 20, 22), cv2.LINE_AA)
+    return im
+
+
 def make(root):
     os.makedirs(os.path.join(root, "images"), exist_ok=True)
     sc = []
     for i, tx in enumerate(TXT):
-        s = dict(id=i + 1, prompt="demo", bed="wind", lines=[dict(who="N", text=tx)], sfx=[], tail=.4,
+        s = dict(id=i + 1, prompt=CAM[i], bed="wind", lines=[dict(who="N", text=tx)], sfx=[], tail=.4,
                  camera={"from": [.5, .5], "to": [.62, .42], "zoom": [1, 1.25]})
+        if i == 3:
+            s.update(cut=True)
+        if i in (1, 4):
+            del s["camera"]
         if i in (0, 5):
             s["splash"] = True
         sc.append(s)
@@ -53,7 +72,8 @@ def make(root):
     d = dict(title="DEMO", slug="demo", end_text="ENDE", style="", voices={"N": {"voice_id": "x"}, "A": {"voice_id": "x"}},
              beds={"wind": {"prompt": "wind"}}, sfx={"hit": {"prompt": "hit", "deep": True}},
              cover=dict(corners=[[.34, .08], [.66, .08], [.67, .93], [.34, .93]], sfx="hit"),
-             music=[{"prompt": "a"}, {"prompt": "b"}], scenes=sc, shorts=[
+             music=[{"prompt": "a"}, {"prompt": "b"}], scenes=sc,
+             pages=[[1], {"scenes": [2, 3, 4, 5], "layout": "saeule4"}, [6]], shorts=[
                  dict(slug=f"demo_{k}", music_from=2, tail=k * 1.3, beats=[
                      dict(scene=a, shots=[{"from": [.4, .5], "to": [.6, .4]}]),
                      dict(scene=b, shots=[dict(panel="top"), {"panel": "bottom", "from": [.7, .5], "at": "start+0.6"},
@@ -62,13 +82,21 @@ def make(root):
     with open(os.path.join(root, "project.json"), "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
     P, words = Project(root), {}
-    for i in range(6):
-        g = np.linspace(0, 1, 1530)[:, None, None]
-        c0, c1 = np.random.RandomState(i).randint(20, 110, 3), np.random.RandomState(i + 50).randint(70, 210, 3)
-        im = np.broadcast_to(c0 * (1 - g) + c1 * g, (1530, 2720, 3)).astype(np.uint8).copy()
-        cv2.circle(im, (1500 + 90 * i, 500), 220, (215, 235, 245), -1, cv2.LINE_AA)
-        cv2.fillPoly(im, [np.array([[0, 1530], [700, 900], [1200, 1200], [1900, 800], [2720, 1300], [2720, 1530]])], (25, 20, 22), cv2.LINE_AA)
-        cv2.imwrite(P.out("images", f"{i + 1:02d}.jpg"), im)
+    for nr, (ids, lay) in enumerate(zip(layout.pages(P), layout.page_layouts(P)), 1):    # ganze Seiten mit wackeligen Rahmen
+        page = np.full((1530, 2720, 3), (205, 228, 238), np.uint8)
+        for i, (x, y, w, h) in zip(ids, layout.rects(lay, .02, .036, .96, .928, .014, .025) if lay else [(0, 0, 1, 1)]):
+            x, y, w, h = int(x * 2720), int(y * 1530), int(w * 2720), int(h * 1530)
+            page[y:y + h, x:x + w] = drawing(i, w, h)
+            if lay:
+                r = np.random.RandomState(i)
+                q = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+                for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]):
+                    u = np.linspace(0, 1, 9)[:, None]
+                    L = np.array([x0, y0]) * (1 - u) + np.array([x1, y1]) * u + r.randint(-4, 5, (9, 2))
+                    cv2.polylines(page, [L.astype(np.int32)], False, (12, 12, 14), 14, cv2.LINE_AA)
+        cv2.imwrite(P.out("pages", f"SEITE {nr:02d}.jpg"), page)
+    prompts.run(P)
+    panels.run(P)
     im = np.full((1530, 2720, 3), (38, 62, 96), np.uint8)                       # Tisch mit Heft
     cv2.fillPoly(im, [np.array([[925, 122], [1795, 122], [1822, 1423], [925, 1423]])], (70, 190, 225), cv2.LINE_AA)
     cv2.putText(im, "4D COMIC", (985, 360), 0, 4.6, (40, 40, 190), 22, cv2.LINE_AA)

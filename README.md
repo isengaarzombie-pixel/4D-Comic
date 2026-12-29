@@ -21,7 +21,7 @@ Es fragt dich nach deiner Idee, klärt mit zwei Probeszenen Ton und Humor, entwi
 | 7 | Schnitt, Ton, Abnahme | ansehen und anhören |
 | 8 | drei Shorts im Hochformat | aussuchen, wann du sie postest |
 
-**Jedes erzeugte Bild ist eine ganze Comicseite** mit vier oder fünf Panels, nie ein Bild pro Panel. Das spart Guthaben. Das Werkzeug schneidet die Seiten danach selbst in Panels.
+**Jedes erzeugte Bild ist eine ganze Comicseite** mit mehreren, unterschiedlich großen Panels, nie ein Bild pro Panel. Das spart Guthaben. Jedes Panel hat eine eigene Kameraperspektive, damit der Wechsel wie ein Filmschnitt wirkt. Das Werkzeug schneidet die Seiten danach selbst in Panels.
 
 **Jedes Panel wird einzeln geprüft.** Das LLM sieht sich jedes Panel groß an, vergleicht es mit der Szene und sucht nach Fehlern wie überzähligen Fingern, falscher Kleidung oder Gegenständen, die nicht hingehören. Für alles, was nicht stimmt, schreibt es dir eine fertige Korrektur für den Bildeditor von Google Flow. Solange ein Panel nicht freigegeben ist, wird kein Film gerechnet.
 
@@ -59,4 +59,4 @@ Schriften: Bangers und Comic Neue, SIL Open Font License, Lizenztexte in `comic4
 
 ---
 
-**English:** 4D-Comic lets an LLM guide you from a one-line story idea to a finished, fully voiced comic video. It interviews you, settles tone and humour with two sample scenes, writes the script and prepares prompts for whole comic pages with four or five panels each, which you run in Google Flow (Nano Banana 3). It cuts the pages into panels, inspects every panel one by one and writes corrections for Flow's image editor, generates voices, effects and music through the ElevenLabs MCP connector, then edits, mixes and renders. Every film also gets three vertical shorts of about 15 seconds, rebuilt from the same material. Sounds are kept in a local library and reused in the next film. No subtitles. The instructions are in German; the LLM talks to you in your language. Start with `SKILL.md`.
+**English:** 4D-Comic lets an LLM guide you from a one-line story idea to a finished, fully voiced comic video. It interviews you, settles tone and humour with two sample scenes, writes the script and prepares prompts for whole comic pages with several panels of different sizes and camera angles, which you run in Google Flow (Nano Banana 3). It cuts the pages into panels, inspects every panel one by one and writes corrections for Flow's image editor, generates voices, effects and music through the ElevenLabs MCP connector, then edits, mixes and renders. Every film also gets three vertical shorts of about 15 seconds, rebuilt from the same material. Sounds are kept in a local library and reused in the next film. No subtitles. The instructions are in German; the LLM talks to you in your language. Start with `SKILL.md`.

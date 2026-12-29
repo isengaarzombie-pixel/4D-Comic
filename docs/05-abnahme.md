@@ -25,6 +25,7 @@ Was du nicht prüfen kannst, sagst du dem Nutzer: Betonung, Wirkung der Musik un
 | Handlung unverständlich | Mehr Zusammenhang in den Dialog, notfalls ein kurzer Erzählsatz, nicht mehr Bilder |
 | „Gut gemacht, aber nicht mein Humor“ | Ton wurde nicht vorab geklärt. Zurück zu den Probeszenen, nicht einzelne Witze austauschen |
 | Bilder verbrauchen zu viel Guthaben | Es wurde ein Bild pro Panel erzeugt statt ganzer Seiten |
-| `panels` findet die Aufteilung nicht | Falsche Panelzahl oder überdeckte Stege, Seite neu erzeugen |
+| `panels` findet die Aufteilung nicht | Falsche Panelzahl oder überdeckte Stege: `layout` anpassen, wenn die Seite sonst gut ist, sonst neu erzeugen |
+| Seite wirkt wie vier Einzelbilder | Panels gleich groß, Kamera immer gleich: Aufteilung und Winkel ändern, siehe [02-bilder-google-flow.md](02-bilder-google-flow.md) |
 | Flow meldet Nutzungslimit | Warten, meist bis zum nächsten Tag. Ton und Schnitt vorziehen. |
 | Render bricht nach Zeitgrenze ab | `python -m comic4d part PROJEKT VON BIS DATEI` rechnet Teilstücke, oder im Hintergrund laufen lassen |

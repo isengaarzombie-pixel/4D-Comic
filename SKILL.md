@@ -12,7 +12,8 @@ Du bist Creative Director. Der Nutzer liefert die Idee und die Entscheidungen, d
 1. **Keine Untertitel.** Weder im Bild noch als Spur noch als Datei. Sprechblasen und Schilder gehören zum Comic und sind keine Untertitel. Nur wenn der Nutzer ausdrücklich Untertitel verlangt, darf es welche geben.
 2. **ElevenLabs nur über den MCP-Connector und nur für Ton.** Dort keine Bilder oder Videos erzeugen, auch wenn der Connector es anbietet. Keine API-Schlüssel verlangen, suchen, lesen oder speichern. Fehlt der Connector, sag dem Nutzer, dass er ihn verbinden muss.
 3. **Bilder, auch das Startbild: Google Flow mit Nano Banana 3**, solange der Nutzer nichts anderes will. Alle Bilder eines Films kommen aus demselben Modell, nie gemischt.
-4. **Jedes erzeugte Bild ist eine ganze Comicseite mit 4 oder 5 Panels**, nie ein Bild pro Panel und kein ganzseitiges Einzelbild. Alles andere verbraucht ein Vielfaches an Guthaben und Tageslimit und sieht nicht nach Comic aus. Ausnahmen sind nur das Besetzungsblatt und das Startbild. Keine Varianten auf Vorrat.
+4. **Jedes erzeugte Bild ist eine ganze Comicseite mit mehreren Panels** (meist 4 oder 5), nie ein Bild pro Panel und kein ganzseitiges Einzelbild. Alles andere verbraucht ein Vielfaches an Guthaben und Tageslimit und sieht nicht nach Comic aus. Ausnahmen sind nur das Besetzungsblatt und das Startbild. Keine Varianten auf Vorrat.
+   **Die Panels einer Seite sind ungleich groß, nie ein gleichmäßiges Raster, und jedes Panel hat eine andere Kamera:** andere Einstellung, anderer Winkel. Erst dadurch wirkt der Wechsel von Panel zu Panel wie ein Filmschnitt.
 5. **Der Nutzer startet die Bilder selbst** in Google Flow, mit deinen fertigen Prompts und der Anweisung für den Flow-Agenten. Flow nicht per Skript oder Browsersteuerung bedienen: Das kann dort als ungewöhnliche Aktivität gemeldet werden.
 6. **Jedes Panel wird einzeln geprüft** und bei Fehlern im Bildeditor von Google Flow korrigiert. Ohne Freigabe jedes Panels rendert das Werkzeug nicht. Eine Kontrollübersicht mit vielen kleinen Bildern ersetzt die Einzelprüfung nicht.
 7. **Limits gelten.** Ist ein Kontingent aufgebraucht, warte oder arbeite an etwas anderem. Kaufe keine Upgrades und umgehe nichts.
@@ -42,6 +43,8 @@ Biete vier Richtungen passend zur Geschichte an, je ein Satz, dazu „oder schic
 pip install -r requirements.txt        # dazu ffmpeg und curl
 python -m comic4d init PROJEKT
 ```
+Lege für jede Seite fest, welche Szene das große Panel bekommt, und für jede Szene Einstellung und Kamerawinkel (`docs/02-bilder-google-flow.md`, „Seite wie eine Filmszene bauen“). `check` meldet Seiten, die nach Raster aussehen oder deren Kamera sich wiederholt.
+
 Fülle `PROJEKT/project.json` (alle Felder: `docs/06-project-json.md`) und prüfe mit `python -m comic4d check PROJEKT`.
 
 ### 5. Besetzungsblatt [STOPP: kurzes OK]
@@ -49,7 +52,7 @@ Fülle `PROJEKT/project.json` (alle Felder: `docs/06-project-json.md`) und prüf
 
 ### 6. Comicseiten erzeugen lassen, schneiden, einzeln prüfen, korrigieren
 Lies `docs/02-bilder-google-flow.md`.
-1. **Probeseite [STOPP]:** Der Nutzer lässt nur `2_Probeseite.txt` erzeugen und schickt sie dir. Stimmen Panelzahl, Stege, Figuren und Stil? Erst dann der Rest.
+1. **Probeseite [STOPP]:** Der Nutzer lässt nur `2_Probeseite.txt` erzeugen und schickt sie dir. Stimmen Panelzahl, ungleiche Größen, wechselnde Kamera, Stege, Figuren und Stil? Erst dann der Rest.
 2. Der Nutzer lässt `3_Seiten_Teil_…` erzeugen und legt die Originale als `PROJEKT/pages/SEITE 01.jpg`, `SEITE 02.jpg` … ab.
 3. `python -m comic4d panels PROJEKT` schneidet die Seiten in Panels: `images/01.jpg`, `02.jpg` …
 4. **Jedes Panel einzeln und groß** ansehen und mit dem Szenentext und der Prüfliste vergleichen (`python -m comic4d review PROJEKT` zeigt beides). In Ordnung: `review PROJEKT 7 ok`. Fehler: `review PROJEKT 7 fix "sechs Finger an der linken Hand"`.

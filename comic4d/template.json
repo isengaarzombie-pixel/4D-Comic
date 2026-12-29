@@ -31,7 +31,7 @@
   "scenes": [
     {
       "id": 1,
-      "prompt": "wide shot of a rainy night street, MARA stands alone in front of a tall crooked house, one single window is lit.",
+      "prompt": "wide shot, high angle, a rainy night street, MARA stands alone in front of a tall crooked house, one single window is lit.",
       "camera": {"from": [0.5, 0.5], "to": [0.45, 0.42], "zoom": [1.0, 1.2]},
       "bed": "rain",
       "lines": [
@@ -44,7 +44,7 @@
     {
       "id": 2,
       "tone": "[calm, low voice, confiding]",
-      "prompt": "medium shot, MARA knocks on a dark wooden door, light falls through the gap below it.",
+      "prompt": "medium shot, low angle, MARA knocks on a dark wooden door, light falls through the gap below it.",
       "bed": "rain",
       "voice_delay": 1.4,
       "lines": [

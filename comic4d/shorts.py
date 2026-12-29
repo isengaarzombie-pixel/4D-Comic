@@ -176,6 +176,13 @@ def build(S):
     return T
 
 
+def wide(im):
+    """Mittlerer 16:9-Ausschnitt fuer das Handy im Schluss."""
+    h, w = im.shape[:2]
+    nw, nh = min(w, h * 16 // 9), min(h, w * 9 // 16)
+    return im[(h - nh) // 2:(h + nh) // 2, (w - nw) // 2:(w + nw) // 2]
+
+
 class Frames:
     def __init__(self, S):
         self.S, P = S, S.main
@@ -203,7 +210,8 @@ class Frames:
                 m = v0 + .6
                 s = next(x for x in reversed(self.shots) if x["t"] <= m and x["scene"] == b["scene"])
                 A = self.affine(s, m)
-                X = A @ np.array([tip[0] * 2720, tip[1] * 1530, 1.])
+                sw, sh = self.src.size(s["scene"])
+                X = A @ np.array([tip[0] * sw, tip[1] * sh, 1.])
                 q["tail"] = [X[0] / W, (X[1] + s["y"]) / H]
             # mit Pfeil gehoert die Blase zu diesem Bild und verschwindet beim Schnitt, sonst steht sie bis zum Satzende
             nxt = [x["t"] for x in self.shots if x["t"] > (v0 if tip else v1 - .3)]
@@ -213,13 +221,14 @@ class Frames:
             self.balloons.append((v0 - .06, (nxt + [self.T])[0], p.clip(0, 255).astype(np.uint8), ax, ay, tp))
 
     def affine(self, s, t):
-        """Quellbild (2720x1530) -> Panel. Zoom 1 fuellt das Panel in der Hoehe."""
+        """Quellbild -> Ausschnitt. Zoom 1 fuellt das Hochformat gerade aus."""
+        sw, sh = self.src.size(s["scene"])
         u = clamp((t - s["t"]) / max(.1, s["end"] - s["t"]), 0, 1)
         e = u * .55 + smooth(u) * .45
-        k = max(W / 2720, s["h"] / 1530) * (s["z"][0] + (s["z"][1] - s["z"][0]) * e)
+        k = max(W / sw, s["h"] / sh) * (s["z"][0] + (s["z"][1] - s["z"][0]) * e)
         hw, hh = W / 2 / k, s["h"] / 2 / k
-        x = clamp((s["a"][0] + (s["b"][0] - s["a"][0]) * e) * 2720, hw, 2720 - hw)
-        y = clamp((s["a"][1] + (s["b"][1] - s["a"][1]) * e) * 1530, hh, 1530 - hh)
+        x = clamp((s["a"][0] + (s["b"][0] - s["a"][0]) * e) * sw, hw, sw - hw)
+        y = clamp((s["a"][1] + (s["b"][1] - s["a"][1]) * e) * sh, hh, sh - hh)
         q = s.get("shake")
         if q is not None and 0 <= t - s["t"] - q < .7:
             d = t - s["t"] - q
@@ -238,8 +247,9 @@ class Frames:
             if any((l, tp, r, b)):                     # Papierrand weg, dann wieder auf volle Groesse
                 h, w = im.shape[:2]
                 im = im[int(tp * h):int((1 - b) * h), int(l * w):int((1 - r) * w)]
-            k = max(W / 2720, s["h"] / 1530) * max(s["z"])
-            im = cv2.resize(im, (int(2720 * k), int(1530 * k)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LANCZOS4)
+            sw, sh = self.src.size(s["scene"])
+            k = max(W / sw, s["h"] / sh) * max(s["z"])
+            im = cv2.resize(im, (int(sw * k), int(sh * k)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LANCZOS4)
             s["im"], s["k"] = cv2.addWeighted(im, 1.35, cv2.GaussianBlur(im, (0, 0), 1.6), -.35, 0), k
         A = self.affine(s, t)
         A[:, :2] /= s["k"]
@@ -251,7 +261,7 @@ class Frames:
             if self.card is None:
                 sid = self.S.end.get("scene", self.S.main.scenes[0]["id"])
                 c = cover.spec(self.S.main)             # Startbild zeigen, wenn es eins gibt, sonst eine Szene
-                film = cv2.imread(c["path"]) if c and "scene" not in self.S.end else self.src.source(sid)
+                film = cv2.imread(c["path"]) if c and "scene" not in self.S.end else wide(self.src.source(sid))
                 self.card = endcard.Card(self.story(self.T - 1 / FPS), film, dict(self.S.end, plain=bool(c)), self.T, self.tap)
             return self.card.frame(t)
         return self.story(t)

@@ -3,7 +3,7 @@ import bisect, math, os, random, subprocess, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from . import cover
-from .core import AR, SRC_H, SRC_W, SRC_H as SH, SRC_W as SW
+from .core import AR, SRC_H, SRC_W
 from .layout import layout
 
 cv2.setNumThreads(1)
@@ -64,21 +64,43 @@ class Renderer:
             self.over = {}
             for p in self.pan:
                 self.over[p["n"]] = [[p["lines"][j][1] - .10, b, None] for j, b in self.balloons[p["n"]]]
-            t0 = {p["n"]: p["t"] + p["tr"] * .15 for p in self.pan}
-            self.lit_at = [t0[g[0]] for g in self.PG]
-            self.lit_at[0] = -9
+            t0 = {p["n"]: (p["t"] + p["tr"] * .15, 1.3 if p["tr"] else .01) for p in self.pan}
+            t0[self.pan[0]["n"]] = (-9, 1.3)
+            self.lit_at, self.lit_panel = [t0[g[0]] for g in self.PG], t0
             self.shakes = [x for p in self.pan for x in p["shake"]]
             self.t1 = self._title(P.d.get("title", ""), 250)
             self.t2 = self._title(P.d.get("end_text", "ENDE"), 250)
 
     # ------------------------------------------------------------ Bildausschnitt
+    def size(self, n):
+        """Arbeitsgroesse des Szenenbilds: gleiche Flaeche wie 2720x1530, Seitenverhaeltnis des Panels."""
+        S = self.__dict__.setdefault("sizes", {})
+        if n not in S:
+            p, o = self.P.image(n), getattr(self, "O", {}).get(n)
+            if p:
+                with Image.open(p) as im:
+                    r = im.width / im.height
+            else:
+                r = o["w"] / o["h"] if o else 1 / AR
+            k = math.sqrt(SRC_W * SRC_H)
+            S[n] = (SRC_W, SRC_H) if abs(r * AR - 1) < .01 else (round(k * math.sqrt(r)), round(k / math.sqrt(r)))
+        return S[n]
+
     def cam(self, n):
-        c = self.P.by_id[n].get("camera", {})
+        c = self.P.by_id[n].get("camera")
+        if c is None:                                     # hohe Panels abschwenken, breite entlangfahren
+            r = self.O[n]["w"] / self.O[n]["h"] * AR
+            if r < .8:
+                return [.5, .25], [.5, .75], [min(1.5, 1 / r)] * 2
+            if r > 1.25:
+                return [.25, .5], [.75, .5], [min(1.5, r)] * 2
+            c = {}
         a = c.get("from", [.5, .5])
         return a, c.get("to", a), c.get("zoom", [1, 1.06])
 
     def _crop(self, n):
         o, s = self.O[n], self.P.by_id[n]
+        SW, SH = self.size(n)
         l, t, r, b = s.get("trim", [0, 0, 0, 0])         # Rand des Bildes wegschneiden (Anteile)
         x0, y0, x1, y1 = max(4, l * SW), max(4, t * SH), SW - max(4, r * SW), SH - max(4, b * SH)
         w, h, a = x1 - x0, y1 - y0, o["w"] / o["h"]
@@ -98,7 +120,7 @@ class Renderer:
         return clamp(mx - cw / 2, x0, x1 - cw), clamp(my - ch / 2, y0, y1 - ch), cw, ch
 
     def _world(self, n, u, v):
-        o, (x, y, w, h) = self.O[n], self.crops[n]
+        o, (x, y, w, h), (SW, SH) = self.O[n], self.crops[n], self.size(n)
         return o["x"] + (u * SW - x) / w * o["w"], o["y"] + (v * SH - y) / h * o["h"]
 
     # ------------------------------------------------------------ Kamera
@@ -184,15 +206,12 @@ class Renderer:
 
     # ------------------------------------------------------------ Bilder
     def source(self, n):
-        p = self.P.image(n)
+        (SW, SH), p = self.size(n), self.P.image(n)
         im = cv2.imread(p) if p else None
         if im is None:
             im = np.full((SH, SW, 3), 60, np.uint8)
-            cv2.putText(im, f"Bild {n} fehlt", (700, 800), 0, 5, (200, 200, 200), 9, cv2.LINE_AA)
+            cv2.putText(im, f"Bild {n} fehlt", (SW // 5, SH // 2), 0, SW / 700, (200, 200, 200), 9, cv2.LINE_AA)
         h, w = im.shape[:2]
-        if abs(w / h - 1 / AR) > .01:              # auf 16:9 beschneiden
-            nw, nh = (int(h / AR), h) if w / h > 1 / AR else (w, int(w * AR))
-            im = im[(h - nh) // 2:(h - nh) // 2 + nh, (w - nw) // 2:(w - nw) // 2 + nw]
         if im.shape[1] != SW or im.shape[0] != SH:
             im = cv2.resize(im, (SW, SH), interpolation=cv2.INTER_AREA if im.shape[1] > SW else cv2.INTER_CUBIC)
         for g in self.P.by_id[n].get("signs", []):   # Schrift, die das Bildmodell nicht sauber kann
@@ -246,10 +265,10 @@ class Renderer:
 
     def balloon(self, n, b, box=None, size=None):
         """Blase in Quellbild-Pixeln. Liefert Farbe, Alpha, linke obere Ecke, Ankerpunkt."""
-        SW, SH = (box[2], box[3]) if box else (SRC_W, SRC_H)       # box: anderes Format, z. B. Shorts
+        SW, SH = (box[2], box[3]) if box else self.size(n)       # box: anderes Format, z. B. Shorts
         x0, y0, cw, ch = box or self.crops[n]
         st, k = b.get("style", "normal"), 2
-        fs = (size or (.034 if st == "shout" else .0212)) * cw
+        fs = (size or (.034 if st == "shout" else .0212)) * (cw if box else cw * clamp(ch / cw / AR, 1, 2.4))
         f = font({"shout": LOUD, "whisper": SOFT}.get(st, TALK), fs)
         mw = b.get("w", .25) * SW * .74
         L = self.wrap(b["text"], f, mw)
@@ -406,7 +425,7 @@ class Renderer:
             d = quad(H, X, Y, 1, AR)
             if hidden(d):
                 continue
-            lit = smooth((t - self.lit_at[i]) / 1.3)      # Seiten bleiben dunkel, bis sie an der Reihe sind
+            lit = smooth((t - self.lit_at[i][0]) / self.lit_at[i][1])      # Seiten bleiben dunkel, bis sie an der Reihe sind
             poly(d + [16 * zz, 20 * zz], (5, 4, 5))
             poly(d, tuple(int(c * (.16 + .84 * lit)) for c in (172, 200, 214)))
             pap = self.paper if lit >= 1 else self.dark if lit <= 0 else cv2.convertScaleAbs(self.paper, alpha=.16 + .84 * lit)
@@ -420,9 +439,18 @@ class Renderer:
             poly(quad(H, o["x"] - .001, o["y"] - .001, o["w"] + .002, o["h"] + .002), (8, 8, 10))
             if lit <= 0:
                 continue
+            a, dur = self.lit_panel[k]                     # leere Felder, bis die Szene an der Reihe ist
+            own = smooth((t - a) / dur)
+            blank = tuple(int(c * lit) for c in (128, 152, 164))
+            if own <= 0:
+                poly(d, blank)
+                continue
             r = np.hypot(*(d[1] - d[0])) / (o["w"] * self.maxz[k] * VW * 1.12)
             im = self.texture(k, 0 if r > .52 else 1 if r > .26 else 2 if r > .13 else 3)
-            im = im if lit >= 1 else cv2.convertScaleAbs(im, alpha=lit)
+            if own < 1:
+                im = cv2.addWeighted(im, own * lit, np.full_like(im, blank), 1 - own, 0)
+            elif lit < 1:
+                im = cv2.convertScaleAbs(im, alpha=lit)
             warp(f, im, H @ np.array([[o["w"] / im.shape[1], 0, o["x"]], [0, o["h"] / im.shape[0], o["y"]], [0, 0, 1]]), d)
             self.draw_balloons(f, k, H, t)
         f = cv2.multiply(f, self.vignette, scale=1 / 255)

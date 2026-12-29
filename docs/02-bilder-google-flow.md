@@ -1,6 +1,6 @@
 # Bilder mit Google Flow und Nano Banana 3
 
-**Ein erzeugtes Bild ist eine ganze Comicseite mit 4 oder 5 Panels.** Jede Szene des Films ist ein Panel. Ein Film mit 63 Szenen braucht so rund 15 Bilder statt 63. Das spart Guthaben und Tageslimit, und die Seiten sehen aus wie ein Comic. Einzelne Bilder sind nur das Besetzungsblatt und das Startbild.
+**Ein erzeugtes Bild ist eine ganze Comicseite mit mehreren, ungleich großen Panels,** meist 4 oder 5. Jede Szene des Films ist ein Panel. Ein Film mit 63 Szenen braucht so rund 15 Bilder statt 63. Das spart Guthaben und Tageslimit, und die Seiten sehen aus wie ein Comic. Einzelne Bilder sind nur das Besetzungsblatt und das Startbild.
 
 ## Wer macht was
 
@@ -20,16 +20,53 @@ Der Nutzer erzeugt die Bilder selbst in Google Flow, mit deinen fertigen Texten.
 
 1. Der Nutzer legt in Flow ein Projekt an, Modell **Nano Banana 3**, Querformat **16:9**, 2K, **eine** Ausgabe je Prompt, und gibt dem Agenten die Anweisung.
 2. **Besetzungsblatt** erzeugen lassen und gemeinsam ansehen. Hier entscheidet sich auch, wie groß die Figuren zueinander sind. Soll eine Figur riesig wirken, muss man es schon hier sehen.
-3. **Probeseite** erzeugen lassen. Prüfen: genau die richtige Zahl Panels? Gerade, helle, leere Stege? Ragt nichts über einen Rahmen? Figuren und Stil richtig? Schneide sie mit `panels`. Stimmt etwas nicht, zuerst Prompt oder Stil ändern, nicht den Rest bestellen.
+3. **Probeseite** erzeugen lassen. Prüfen: genau die richtige Zahl Panels? Deutlich ungleich groß? In jedem Panel eine andere Kamera? Gerade, helle, leere Stege? Ragt nichts über einen Rahmen? Figuren und Stil richtig? Schneide sie mit `panels`. Stimmt etwas nicht, zuerst Prompt oder Stil ändern, nicht den Rest bestellen.
 4. **Alle übrigen Seiten**, dann das Startbild.
 
 Ist das Limit erreicht, nennt der Agent die fehlenden Seiten. Warten, oft bis zum nächsten Tag, und in der Pause Ton und Schnitt machen. Kontingente und Preise ändern sich: im Zweifel auf der Hilfeseite von Flow nachsehen, bevor du dem Nutzer eine Zahl nennst.
 
+## Seite wie eine Filmszene bauen
+
+Vier gleich große Panels mit derselben Halbtotalen sind keine Comicseite, sondern vier Einzelbilder. Zwei Dinge machen den Unterschied:
+
+**1. Ungleich große Panels.** Größe ist Gewicht. Das wichtigste Bild der Seite bekommt das größte Panel, mindestens doppelt so viel Fläche wie das kleinste. Hohe Panels für Türme, Riesen, Stürze; sehr breite für Landschaft, Menge, Bewegung; kleine für ein Detail oder eine Reaktion. Eine Pointe steht gern groß am Schluss der Seite. Zwei Seiten hintereinander nie gleich aufteilen.
+
+Die Aufteilung steht unter `pages` in `project.json`, als Vorlage oder als eigener Schnittbaum:
+
+```json
+"pages": [
+  {"scenes": [1, 2, 3, 4], "layout": "auftakt4"},
+  {"scenes": [5, 6, 7, 8, 9], "layout": {"rows": [[0.58, {"cols": [[0.68], [0.32]]}], [0.42, {"cols": [[0.26], [0.44], [0.30]]}]]}}
+]
+```
+
+`rows` sind Reihen von oben nach unten, `cols` Spalten von links nach rechts, die Zahl ist der Anteil, dahinter steht wahlweise die weitere Teilung. Gelesen wird in genau dieser Reihenfolge. Nur gerade, durchgehende Stege, keine schrägen Panels.
+
+| Vorlage | Wofür |
+|---|---|
+| `auftakt3`, `auftakt4`, `auftakt5`, `auftakt6` | großes Bild oben: Ort einführen, neuer Abschnitt |
+| `saeule3`, `saeule4`, `blick4`, `mitte5` | ein hohes Panel: Größe, Tiefe, jemand steht allein da |
+| `held5` | großes Panel links oben, Reaktionen daneben |
+| `pointe4`, `pointe5`, `pointe6` | großes Bild am Schluss: Pointe, Enthüllung |
+
+Ohne `pages` wechselt das Werkzeug die Vorlagen selbst ab. Besser ist es, bewusst zu wählen.
+
+**2. Wechselnde Kamera, wie Schnitte im Film.** Jedes Panel hat eine andere Einstellung **und** einen anderen Winkel als das davor. Auf jeder Seite kommen mindestens drei Einstellungen und drei Winkel vor.
+
+- Einstellungen: *wide shot, medium shot, close-up, extreme close-up*
+- Winkel: *low angle, worm's-eye view, high angle, bird's-eye view, over the shoulder, from behind, POV, side view, dutch angle, eye level*
+- Bewährte Folgen: Totale von oben, dann Nahaufnahme von unten, dann über die Schulter, dann das Detail. Oder Aktion, Gegenschuss auf das Gesicht, Folge in der Totalen.
+- Der Winkel sagt etwas: von unten mächtig oder größenwahnsinnig, von oben klein und verloren, *POV* zieht uns hinein, schräg heißt, dass etwas nicht stimmt.
+- Blickrichtung halten: Wer im Gespräch links steht, bleibt über die Schnitte hinweg links.
+- Vordergrund, Mitte und Hintergrund nutzen: Eine Schulter oder ein Ast vorn gibt Tiefe.
+
+`check` meldet Seiten mit fast gleich großen Panels, Szenen ohne klare Kamera und Wiederholungen. Im Film kannst du den Wechsel auch hart schneiden, siehe [04-kamera-und-blasen.md](04-kamera-und-blasen.md).
+
 ## Prompts
 
-Das Werkzeug setzt jeden Seitenprompt zusammen: Panelaufteilung, Stil, Hinweis zur Referenz, die Figuren dieser Seite, dann `PANEL 1` bis `PANEL 4` oder `5` mit den Szenentexten und festen Merkmalen. Für die Szenentexte gilt:
+Das Werkzeug setzt jeden Seitenprompt zusammen: Panelaufteilung, Stil, Hinweis zur Referenz, die Figuren dieser Seite, dann die Panels einzeln mit Lage, Form, Größe, den Szenentexten und festen Merkmalen. Für die Szenentexte gilt:
 
-- Mit der Einstellung beginnen: *wide shot, medium shot, extreme close-up, low angle, over the shoulder*. Einstellungen abwechseln.
+- Mit Einstellung **und** Winkel beginnen: `extreme close-up, low angle, …`. Nie zweimal hintereinander dieselbe Kombination.
 - Genau **ein** Moment je Panel. Wer, was, womit, wo, welches Licht. Kurz halten: Vier oder fünf Beschreibungen teilen sich einen Prompt.
 - Das Wichtige in die Mitte. Beim Schneiden und Einpassen geht am Rand etwas verloren.
 - **Nur Figuren nennen, die im Panel zu sehen sind,** auch nicht als Vergleich („größer als RUTH“), sonst tauchen sie im Bild auf.
@@ -49,9 +86,9 @@ Der Nutzer lädt die Originale in voller Größe herunter und legt sie nach `PRO
 python -m comic4d panels PROJEKT
 ```
 
-sucht die Stege und schreibt jedes Panel nach `images/01.jpg`, `02.jpg` … Findet es die erwartete Aufteilung nicht, schneidet es diese Seite nicht und sagt, woran es liegt. Dann ist die Seite fast immer falsch aufgeteilt und muss neu erzeugt werden. Es erkennt nicht jeden Fehler, sieh dir deshalb die Schnittkanten bei der Einzelprüfung mit an.
+sucht die Stege und schreibt jedes Panel nach `images/01.jpg`, `02.jpg` … Findet es die erwartete Aufteilung nicht, schneidet es diese Seite nicht und sagt, woran es liegt. Ist die Seite gut und nur anders aufgeteilt als bestellt, trage die tatsächliche Aufteilung unter `layout` ein und schneide noch einmal, das spart eine Seite. Sonst neu erzeugen lassen. Es erkennt nicht jeden Fehler, sieh dir deshalb die Schnittkanten bei der Einzelprüfung mit an.
 
-Ein Panel hat weniger Bildpunkte als ein eigenes Bild: bei einer 2K-Seite rund 1300 in der Breite, in der Dreierreihe rund 850. Deshalb die Kamera ruhig halten (siehe [04-kamera-und-blasen.md](04-kamera-und-blasen.md)) und feine Einzelheiten nicht in die Dreierreihe legen.
+Ein Panel hat weniger Bildpunkte als ein eigenes Bild: Bei einer 2K-Seite (rund 2700 breit) hat eins mit halber Seitenbreite rund 1300, eins mit einem Viertel nur rund 650. `panels` warnt, wenn die Seite kleiner als 2K ankommt; dann in der höchsten Auflösung neu herunterladen, nicht neu erzeugen. Deshalb die Kamera ruhig halten (siehe [04-kamera-und-blasen.md](04-kamera-und-blasen.md)) und feine Einzelheiten nicht in die kleinen Panels legen.
 
 ## Jedes Panel einzeln prüfen
 
@@ -59,6 +96,7 @@ Ein Panel hat weniger Bildpunkte als ein eigenes Bild: bei einer 2K-Seite rund 1
 
 | Prüfen | Typische Fehler |
 |---|---|
+| Kamera | Einstellung oder Winkel nicht wie bestellt, sieht aus wie das Panel davor |
 | Szene | falscher Moment, wichtiger Gegenstand fehlt, eine Person zu viel |
 | Figur | Haarfarbe, Bart, Brille, Kleidung, Alter abweichend; Figur zu klein oder zu groß neben den anderen; Hauptfigur doppelt im Bild |
 | Anatomie | sechs Finger, dritter Arm, Hand falsch herum, schiefe Augen, zu viele Zähne |
