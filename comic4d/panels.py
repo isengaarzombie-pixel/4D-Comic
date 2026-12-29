@@ -1,7 +1,7 @@
 """Erzeugte Comicseiten in Einzelpanels schneiden: pages/SEITE 01.jpg -> images/01.jpg, 02.jpg ..."""
 import glob, os, re
 import cv2, numpy as np
-from .layout import page_layouts, pages, split
+from .layout import by_hand, page_layouts, pages, split
 
 DW = 1360           # Arbeitsbreite fuer die Suche nach Stegen
 SLACK = .13         # so weit darf ein Steg neben der bestellten Stelle liegen (Anteil der Teilflaeche)
@@ -42,16 +42,16 @@ def gutters(pap, ink, W, what):
             i = j
         else:
             i += 1
-    out = []
-    for k, e in enumerate(np.cumsum(W)[:-1]):
+    runs = [r for r in runs if .04 * n < r < .96 * n]
+    if len(runs) > len(W) - 1:
+        raise ValueError(f"mehr Stege als bestellt {what}")
+    out = runs if len(runs) == len(W) - 1 else []          # Zahl stimmt: Lage egal, Bildmodelle halten Anteile nur grob ein
+    for k, e in enumerate(np.cumsum(W)[:-1] if not out else []):
         c = [r for r in runs if abs(r / n - e) < SLACK and (not out or r > out[-1])]
         if not c:
             raise ValueError(f"Steg {k + 1} {what} nicht gefunden")
         out.append(min(c, key=lambda r: abs(r / n - e)))
     lo, hi = ([0] + out), (out + [n])
-    extra = [r for r in runs if r not in out and .04 * n < r < .96 * n]
-    if extra:
-        raise ValueError(f"mehr Stege als bestellt {what}")
     return [(int(a), int(b)) for a, b in zip(lo, hi)]
 
 
@@ -97,7 +97,25 @@ def boxes(im, node):
     return out
 
 
+def measured(node, B):
+    """Gleicher Schnittbaum mit den wirklich gezeichneten Anteilen. B: Panelflaechen in Lesereihenfolge."""
+    B = list(B)
+
+    def go(k):
+        if not k:
+            b = B.pop(0)
+            return None, b
+        d, _, K = split(k)
+        i, kids = (1 if d == "rows" else 0), [go(c) for c in K]
+        size = [b[i + 2] - b[i] for _, b in kids]
+        E = np.array([b for _, b in kids])
+        return ({d: [[round(s / sum(size), 4)] + ([t] if t else []) for s, (t, _) in zip(size, kids)]},
+                (*E[:, :2].min(0).tolist(), *E[:, 2:].max(0).tolist()))
+    return go(node)[0]
+
+
 def run(P):
+    seen = P.load("panels.json") if os.path.exists(P.path("work", "panels.json")) else {}
     miss, bad = [], []
     for nr, (ids, lay) in enumerate(zip(pages(P), page_layouts(P)), 1):
         f = find(P, nr)
@@ -110,19 +128,30 @@ def run(P):
                 raise ValueError("Datei nicht lesbar")
             if im.shape[1] < 2400:
                 print(f"Hinweis: Seite {nr} ist nur {im.shape[1]} Bildpunkte breit. Fuer den Film in 2K oder groesser herunterladen.")
-            B = boxes(im, lay) if lay else [(0, 0, im.shape[1], im.shape[0])]
+            hand = by_hand(P, nr)
+            if hand:
+                h, w = im.shape[:2]
+                B = [tuple(int(round(v * m)) for v, m in zip(b, (w, h, w, h))) for b in hand]
+                if len(B) != len(ids) or any(not (0 <= a < c <= w and 0 <= b < d <= h) for a, b, c, d in B):
+                    raise ValueError("boxes: je Szene [links, oben, rechts, unten] als Anteile 0 bis 1")
+            else:
+                B = boxes(im, lay) if lay else [(0, 0, im.shape[1], im.shape[0])]
         except ValueError as e:
             bad.append(f"Seite {nr}: {e}")
             continue
+        if lay:
+            seen[str(nr)] = dict(scenes=ids, ordered=lay, drawn=measured(lay, B))
         for sid, (x0, y0, x1, y1) in zip(ids, B):
             old = P.image(sid)
             if old:
                 os.remove(old)
             cv2.imwrite(P.out("images", f"{sid:02d}.jpg"), im[y0:y1, x0:x1], [1, 95])
         print(f"Seite {nr}: " + ", ".join(f"Szene {s} {b[2] - b[0]}x{b[3] - b[1]}" for s, b in zip(ids, B)))
+    P.save("panels.json", seen)                            # der Film uebernimmt die gezeichneten Anteile
     if miss:
         print("Es fehlen noch Seiten in pages/:", ", ".join(map(str, miss)))
     if bad:
         raise SystemExit("NICHT geschnitten, bestellte Aufteilung nicht gefunden:\n  " + "\n  ".join(bad)
                          + "\nSeite ansehen: Stimmen Zahl und Anordnung der Panels, sind die Stege hell, gerade und leer? "
-                           "Ist die Seite gut, aber anders aufgeteilt, das layout der Seite anpassen statt neu zu erzeugen.")
+                           "Ist die Seite gut, aber anders aufgeteilt, das layout der Seite anpassen statt neu zu erzeugen. "
+                           "Fehlt nur ein Rahmen oder sind Stege versetzt, die Panels unter boxes von Hand angeben.")

@@ -2,7 +2,7 @@
 
 Eine Seite ist ein Schnittbaum: {"rows": [[Anteil], [Anteil, {"cols": [[Anteil], ...]}]]}. Gelesen wird in Baumreihenfolge.
 """
-import math
+import math, os
 from .core import AR
 
 GUT, MARGIN = .012, .016
@@ -81,6 +81,22 @@ def page_layouts(P):
     return [q for _, q in _pages(P)]
 
 
+def by_hand(P, nr):
+    """Von Hand angegebene Panelflaechen einer Seite (boxes) oder None."""
+    q = (P.d.get("pages") or [None] * nr)[nr - 1]
+    return q.get("boxes") if isinstance(q, dict) else None
+
+
+def drawn_layouts(P):
+    """Aufteilung wie wirklich gezeichnet (aus work/panels.json), sonst wie bestellt."""
+    got = P.load("panels.json") if os.path.exists(P.path("work", "panels.json")) else {}
+    out = []
+    for nr, (ids, lay) in enumerate(_pages(P), 1):
+        q = got.get(str(nr))
+        out.append(q["drawn"] if q and q["scenes"] == ids and q["ordered"] == lay else lay)
+    return out
+
+
 def split(node):
     """Richtung, normierte Anteile und Unterknoten eines Schnitts."""
     d = "rows" if "rows" in node else "cols"
@@ -124,9 +140,11 @@ def problems(P):
 
 def layout(P):
     PG = pages(P)
-    seen = [x for p in PG for x in p]
-    if seen != [s["id"] for s in P.scenes]:
-        raise SystemExit("pages muss jede Szene genau einmal in Erzaehlreihenfolge enthalten")
+    order = [s["id"] for s in P.scenes]
+    if sorted(x for p in PG for x in p) != sorted(order):
+        raise SystemExit("pages muss jede Szene genau einmal enthalten")
+    if [x for p in PG for x in sorted(p, key=order.index)] != order:      # innerhalb einer Seite ist die Folge frei
+        raise SystemExit("pages: die Seiten muessen der Erzaehlung folgen")
     cols = math.ceil(math.sqrt(len(PG)))
     rows = math.ceil(len(PG) / cols)
     grid = []
@@ -135,7 +153,7 @@ def layout(P):
         xs = [(c + (cols - n) / 2) * PX for c in range(n)]
         grid += [(x, r * PY) for x in (xs[::-1] if r % 2 else xs)]
     O = {}
-    for i, (pg, lay, (X, Y)) in enumerate(zip(PG, page_layouts(P), grid)):
+    for i, (pg, lay, (X, Y)) in enumerate(zip(PG, drawn_layouts(P), grid)):
         Q = rects(lay, 0., 0., 1 - 2 * MARGIN, AR - 2 * MARGIN, GUT, GUT)
         for s, q in zip(pg, Q):
             O[s] = dict(page=i, x=X + MARGIN + q[0], y=Y + MARGIN + q[1], w=q[2], h=q[3])

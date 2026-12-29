@@ -66,7 +66,7 @@ class Renderer:
                 self.over[p["n"]] = [[p["lines"][j][1] - .10, b, None] for j, b in self.balloons[p["n"]]]
             t0 = {p["n"]: (p["t"] + p["tr"] * .15, 1.3 if p["tr"] else .01) for p in self.pan}
             t0[self.pan[0]["n"]] = (-9, 1.3)
-            self.lit_at, self.lit_panel = [t0[g[0]] for g in self.PG], t0
+            self.lit_at, self.lit_panel = [min(t0[x] for x in g) for g in self.PG], t0
             self.shakes = [x for p in self.pan for x in p["shake"]]
             self.t1 = self._title(P.d.get("title", ""), 250)
             self.t2 = self._title(P.d.get("end_text", "ENDE"), 250)
@@ -268,7 +268,7 @@ class Renderer:
         SW, SH = (box[2], box[3]) if box else self.size(n)       # box: anderes Format, z. B. Shorts
         x0, y0, cw, ch = box or self.crops[n]
         st, k = b.get("style", "normal"), 2
-        fs = (size or (.034 if st == "shout" else .0212)) * (cw if box else cw * clamp(ch / cw / AR, 1, 2.4))
+        fs = (size or (.034 if st == "shout" else .0212)) * (cw if box else cw * clamp(ch / cw / AR, 1, 4))
         f = font({"shout": LOUD, "whisper": SOFT}.get(st, TALK), fs)
         mw = b.get("w", .25) * SW * .74
         L = self.wrap(b["text"], f, mw)

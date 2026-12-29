@@ -40,7 +40,7 @@ Die Aufteilung steht unter `pages` in `project.json`, als Vorlage oder als eigen
 ]
 ```
 
-`rows` sind Reihen von oben nach unten, `cols` Spalten von links nach rechts, die Zahl ist der Anteil, dahinter steht wahlweise die weitere Teilung. Gelesen wird in genau dieser Reihenfolge. Nur gerade, durchgehende Stege, keine schrägen Panels.
+`rows` sind Reihen von oben nach unten, `cols` Spalten von links nach rechts, die Zahl ist der Anteil, dahinter steht wahlweise die weitere Teilung. Gelesen wird in genau dieser Reihenfolge. Nur gerade, durchgehende Stege, keine schrägen Panels. In `scenes` stehen die Szenen in Baumreihenfolge; bei versetzten Spalten darf sie von der Erzählreihenfolge abweichen, solange alle Szenen auf derselben Seite bleiben.
 
 | Vorlage | Wofür |
 |---|---|
@@ -86,7 +86,11 @@ Der Nutzer lädt die Originale in voller Größe herunter und legt sie nach `PRO
 python -m comic4d panels PROJEKT
 ```
 
-sucht die Stege und schreibt jedes Panel nach `images/01.jpg`, `02.jpg` … Findet es die erwartete Aufteilung nicht, schneidet es diese Seite nicht und sagt, woran es liegt. Ist die Seite gut und nur anders aufgeteilt als bestellt, trage die tatsächliche Aufteilung unter `layout` ein und schneide noch einmal, das spart eine Seite. Sonst neu erzeugen lassen. Es erkennt nicht jeden Fehler, sieh dir deshalb die Schnittkanten bei der Einzelprüfung mit an.
+sucht die Stege und schreibt jedes Panel nach `images/01.jpg`, `02.jpg` … Findet es die erwartete Aufteilung nicht, schneidet es diese Seite nicht und sagt, woran es liegt. Ist die Seite gut und nur anders aufgeteilt als bestellt, trage die tatsächliche Aufteilung unter `layout` ein und schneide noch einmal, das spart eine Seite. Sonst neu erzeugen lassen. Flow hält die Anteile nur ungefähr ein. Das macht nichts: `panels` misst die gezeichneten Größen, und der Film übernimmt sie, damit keine Köpfe abgeschnitten werden.
+
+Hat nur ein Panel keinen Rahmen oder sind Stege versetzt, die Seite aber sonst gut, gib die Panels bei dieser Seite von Hand an, in der Reihenfolge von `scenes`, je `[links, oben, rechts, unten]` als Anteile der Seite: `"boxes": [[0.03, 0.05, 0.33, 0.96], …]`. Das `layout` soll dabei ungefähr dazu passen.
+
+Das Werkzeug erkennt nicht jeden Fehler, sieh dir deshalb die Schnittkanten bei der Einzelprüfung mit an.
 
 Ein Panel hat weniger Bildpunkte als ein eigenes Bild: Bei einer 2K-Seite (rund 2700 breit) hat eins mit halber Seitenbreite rund 1300, eins mit einem Viertel nur rund 650. `panels` warnt, wenn die Seite kleiner als 2K ankommt; dann in der höchsten Auflösung neu herunterladen, nicht neu erzeugen. Deshalb die Kamera ruhig halten (siehe [04-kamera-und-blasen.md](04-kamera-und-blasen.md)) und feine Einzelheiten nicht in die kleinen Panels legen.
 

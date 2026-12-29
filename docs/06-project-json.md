@@ -20,7 +20,7 @@ Eine fertige Vorlage legt `init` an. Positionen sind Anteile von 0 bis 1, Pegel 
 | `cover` | Startbild und Vorspann, siehe [08-startbild.md](08-startbild.md) |
 | `shorts` | drei Hochkant-Shorts, siehe [07-shorts.md](07-shorts.md) |
 | `short_end` | Hinweis auf den ganzen Film am Schluss jedes Shorts, siehe ebenda |
-| wahlweise | `pages` (Seiten von Hand: Liste aus `{"scenes": [...], "layout": ...}`, siehe [02-bilder-google-flow.md](02-bilder-google-flow.md); nur Szenennummern gehen auch, z. B. `[1,2,3,4]`), `take_cuts`, `pace` (`max_pause`, `take_chars`), `music_gain`, `title_color`, `crf` |
+| wahlweise | `pages` (Seiten von Hand: Liste aus `{"scenes": [...], "layout": ..., "boxes": ...}`, siehe [02-bilder-google-flow.md](02-bilder-google-flow.md); nur Szenennummern gehen auch, z. B. `[1,2,3,4]`), `take_cuts`, `pace` (`max_pause`, `take_chars`), `music_gain`, `title_color`, `crf` |
 
 ## Szene
 
