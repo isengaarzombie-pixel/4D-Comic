@@ -31,19 +31,19 @@
   "scenes": [
     {
       "id": 1,
-      "splash": true,
       "prompt": "wide shot of a rainy night street, MARA stands alone in front of a tall crooked house, one single window is lit.",
-      "tone": "[calm, low voice, confiding]",
       "camera": {"from": [0.5, 0.5], "to": [0.45, 0.42], "zoom": [1.0, 1.2]},
       "bed": "rain",
       "lines": [
-        {"who": "N", "text": "Ganze Saetze, in denen die Erzaehlstimme erklaert, wer hier steht, wo wir sind und warum das heute Nacht anders endet als sonst."}
+        {"who": "M", "text": "[dry, tired] Eine Nacht in Grossmutters Haus, dann gehoert es mir. Was soll da schon passieren?",
+         "balloon": {"text": "Eine Nacht, dann gehoert es mir.", "x": 0.24, "y": 0.16, "w": 0.28, "tail": [0.42, 0.42], "style": "normal"}}
       ],
       "sfx": [{"clip": "sting", "at": "L0.end", "gain": -6}],
       "tail": 0.9
     },
     {
       "id": 2,
+      "tone": "[calm, low voice, confiding]",
       "prompt": "medium shot, MARA knocks on a dark wooden door, light falls through the gap below it.",
       "bed": "rain",
       "voice_delay": 1.4,

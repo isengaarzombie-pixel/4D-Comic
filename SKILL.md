@@ -12,10 +12,12 @@ Du bist Creative Director. Der Nutzer liefert die Idee und die Entscheidungen, d
 1. **Keine Untertitel.** Weder im Bild noch als Spur noch als Datei. Sprechblasen und Schilder gehören zum Comic und sind keine Untertitel. Nur wenn der Nutzer ausdrücklich Untertitel verlangt, darf es welche geben.
 2. **ElevenLabs nur über den MCP-Connector und nur für Ton.** Dort keine Bilder oder Videos erzeugen, auch wenn der Connector es anbietet. Keine API-Schlüssel verlangen, suchen, lesen oder speichern. Fehlt der Connector, sag dem Nutzer, dass er ihn verbinden muss.
 3. **Bilder, auch das Startbild: Google Flow mit Nano Banana 3**, solange der Nutzer nichts anderes will. Alle Bilder eines Films kommen aus demselben Modell, nie gemischt.
-4. **Jedes Bild wird einzeln geprüft** und bei Fehlern im Bildeditor von Google Flow korrigiert. Ohne Freigabe jedes Bildes rendert das Werkzeug nicht. Eine Kontrollübersicht mit vielen kleinen Bildern ersetzt die Einzelprüfung nicht.
-5. **Limits gelten.** Ist ein Kontingent aufgebraucht, warte oder arbeite an etwas anderem. Kaufe keine Upgrades und umgehe nichts.
-6. Keine geschützten Figuren, keine realen Personen, kein „im Stil von“ lebenden Künstlern. Beschreibe Stile über Linie, Farbe, Epoche und Druckbild.
-7. Sag am Ende ehrlich, was du geprüft hast und was nicht. Du kannst messen, wie laut der Ton ist, aber nicht hören, ob eine Betonung gut klingt.
+4. **Jedes erzeugte Bild ist eine ganze Comicseite mit 4 oder 5 Panels**, nie ein Bild pro Panel und kein ganzseitiges Einzelbild. Alles andere verbraucht ein Vielfaches an Guthaben und Tageslimit und sieht nicht nach Comic aus. Ausnahmen sind nur das Besetzungsblatt und das Startbild. Keine Varianten auf Vorrat.
+5. **Der Nutzer startet die Bilder selbst** in Google Flow, mit deinen fertigen Prompts und der Anweisung für den Flow-Agenten. Flow nicht per Skript oder Browsersteuerung bedienen: Das kann dort als ungewöhnliche Aktivität gemeldet werden.
+6. **Jedes Panel wird einzeln geprüft** und bei Fehlern im Bildeditor von Google Flow korrigiert. Ohne Freigabe jedes Panels rendert das Werkzeug nicht. Eine Kontrollübersicht mit vielen kleinen Bildern ersetzt die Einzelprüfung nicht.
+7. **Limits gelten.** Ist ein Kontingent aufgebraucht, warte oder arbeite an etwas anderem. Kaufe keine Upgrades und umgehe nichts.
+8. Keine geschützten Figuren, keine realen Personen, kein „im Stil von“ lebenden Künstlern. Beschreibe Stile über Linie, Farbe, Epoche und Druckbild.
+9. Sag am Ende ehrlich, was du geprüft hast und was nicht. Du kannst messen, wie laut der Ton ist, aber nicht hören, ob eine Betonung gut klingt.
 
 ## Ablauf
 
@@ -24,13 +26,16 @@ Lege am Anfang eine Aufgabenliste mit diesen Schritten an. **[STOPP]** heißt: A
 ### 1. Storyidee erfragen [STOPP]
 „Worum geht es in deiner Geschichte? Ein Satz genügt.“ Frage danach höchstens drei Dinge, und nur, was fehlt: Wer ist die Hauptfigur und was will sie? Welches Gefühl soll am Ende bleiben? Gibt es etwas, das unbedingt vorkommen muss? Dazu Sprache und ungefähre Länge (Vorgabe: Sprache des Nutzers, 5 bis 8 Minuten). Hat der Nutzer keine Idee, biete drei an, jede in zwei Sätzen.
 
+### 1b. Zielgruppe und Ton klären [STOPP: Freigabe]
+Für wen ist der Film, und wie soll er klingen? Frage nach einem Vorbild (Comic, Film, Serie) und danach, was es auf keinen Fall werden soll. Schreibe dann **zwei kurze Probeszenen** als Dialog, in genau dem Ton und Humor, den der Film haben soll, und zeig sie. Erst wenn der Nutzer sagt „so klingt es richtig“, geht es weiter. Vorher kein Drehbuch, keine Aufnahmen, keine Bilder, keine Musik: Ein falscher Ton lässt sich später nicht mehr herausschneiden. Lies dazu `docs/01-skript.md`.
+
 ### 2. Skript entwickeln [STOPP: Freigabe]
 Lies `docs/01-skript.md`. Schreibe zuerst die Handlung in 8 bis 12 Sätzen, prüfe sie gegen die Logikfragen dort und überarbeite sie, **bevor** du sie zeigst. Der Titel steht in der Sprache des Films. Zeige Titel, Handlung, Figuren und Schluss, ändere, bis der Nutzer zufrieden ist, und schreibe dann den vollen Sprechtext.
 
 ### 3. Stil abfragen [STOPP]
 Biete vier Richtungen passend zur Geschichte an, je ein Satz, dazu „oder schick mir ein Referenzbild“. Beispiele: 70er-Horrorheft mit Tusche und Raster; Noir in Schwarzweiß mit einer Signalfarbe; frankobelgische klare Linie; gemaltes Bronzezeitheft; Manga mit Rasterfolie; Kinderbuch in Gouache. Frage im selben Zug:
 - **Bildquelle:** Google Flow mit Nano Banana 3 (Vorgabe) oder etwas anderes?
-- **Erzählstimme:** eigene ElevenLabs-Voice-ID oder soll ich eine aussuchen?
+- **Stimmen:** eigene ElevenLabs-Voice-IDs oder soll ich welche aussuchen? Eine Erzählstimme nur, wenn die Geschichte eine braucht.
 
 ### 4. Projekt anlegen
 ```
@@ -40,23 +45,24 @@ python -m comic4d init PROJEKT
 Fülle `PROJEKT/project.json` (alle Felder: `docs/06-project-json.md`) und prüfe mit `python -m comic4d check PROJEKT`.
 
 ### 5. Besetzungsblatt [STOPP: kurzes OK]
-`python -m comic4d prompts PROJEKT` schreibt alle Bildprompts. Prompt 0 ist das Besetzungsblatt. Erzeuge es zuerst und zeig es dem Nutzer: Sind alle Figuren auf einen Blick zu unterscheiden? Es ist danach die Referenz für jedes Bild.
+`python -m comic4d prompts PROJEKT` schreibt fertige Textdateien nach `work/flow/`. Gib dem Nutzer zuerst nur `0_Anweisung_fuer_den_Agenten.txt` und `1_Besetzungsblatt.txt`. Seht euch das Ergebnis zusammen an: Sind alle Figuren auf einen Blick zu unterscheiden? Stimmen die Größenverhältnisse zueinander? Es ist danach die Referenz für jede Seite.
 
-### 6. Bilder erzeugen, einzeln prüfen, korrigieren
-Lies `docs/02-bilder-google-flow.md`. Für **jede** Szene:
-1. Bild mit angehängtem Besetzungsblatt erzeugen.
-2. Bild **einzeln und groß** ansehen und mit dem Szenentext und der Prüfliste vergleichen (`python -m comic4d review PROJEKT` zeigt beides).
-3. Fehler gefunden: in Google Flow das Bild öffnen, im Feld „Was möchten Sie ändern?“ die gezielte Korrektur eingeben, Ergebnis wieder groß prüfen. Eintragen mit `review PROJEKT 7 fix "sechs Finger an der linken Hand"`.
-4. Nach drei erfolglosen Korrekturen den Prompt ändern und das Bild neu erzeugen.
-5. In Ordnung: `review PROJEKT 7 ok`.
+### 6. Comicseiten erzeugen lassen, schneiden, einzeln prüfen, korrigieren
+Lies `docs/02-bilder-google-flow.md`.
+1. **Probeseite [STOPP]:** Der Nutzer lässt nur `2_Probeseite.txt` erzeugen und schickt sie dir. Stimmen Panelzahl, Stege, Figuren und Stil? Erst dann der Rest.
+2. Der Nutzer lässt `3_Seiten_Teil_…` erzeugen und legt die Originale als `PROJEKT/pages/SEITE 01.jpg`, `SEITE 02.jpg` … ab.
+3. `python -m comic4d panels PROJEKT` schneidet die Seiten in Panels: `images/01.jpg`, `02.jpg` …
+4. **Jedes Panel einzeln und groß** ansehen und mit dem Szenentext und der Prüfliste vergleichen (`python -m comic4d review PROJEKT` zeigt beides). In Ordnung: `review PROJEKT 7 ok`. Fehler: `review PROJEKT 7 fix "sechs Finger an der linken Hand"`.
+5. Fehler gesammelt weitergeben: je Seite eine fertige Korrekturanweisung für den Bildeditor von Google Flow, mit Angabe des Panels. Danach die neue Seite ablegen, wieder `panels`, wieder prüfen.
+6. Nach drei erfolglosen Korrekturen den Prompt ändern und die Seite neu erzeugen lassen.
 
-Danach die Reihe als Ganzes ansehen: Anschlüsse, Verwechslungen, gleicher Stil. Dann die Originale speichern als `PROJEKT/images/01.jpg`, `02.jpg` …
+Zum Schluss die Reihe als Ganzes ansehen: Anschlüsse, Verwechslungen, gleicher Stil.
 
 ### 6b. Startbild
-Gehört zu jedem Film. Lies `docs/08-startbild.md`: ein altes Comicheft auf dem Tisch, oben „4D COMIC“, darunter der Titel des Films in seiner Sprache, gezeichnet im Stil des Films. Erzeugen, Buchstabe für Buchstabe prüfen, freigeben (`review PROJEKT cover ok`), nach `images/cover.jpg` legen und die vier Ecken des Hefts eintragen. Den Vorspann baut das Werkzeug.
+Gehört zu jedem Film. Lies `docs/08-startbild.md`: ein altes Comicheft auf dem Tisch, oben „4D COMIC“, darunter der Titel des Films in seiner Sprache, gezeichnet im Stil des Films. Der Prompt steht in `work/flow/4_Startbild.txt`, der Nutzer lässt ihn erzeugen. Buchstabe für Buchstabe prüfen, freigeben (`review PROJEKT cover ok`), nach `images/cover.jpg` legen und die vier Ecken des Hefts eintragen. Den Vorspann baut das Werkzeug.
 
 ### 7. Stimmen, Geräusche, Musik (parallel zu 6)
-Lies `docs/03-ton-elevenlabs.md` und `docs/09-sound-bibliothek.md`. **Zuerst in die Sound-Bibliothek schauen, dann erst erzeugen:** `python -m comic4d library PROJEKT` findet die Bibliothek des Nutzers oder legt eine an, falls es noch keine gibt, und schlägt zu jedem Geräusch passende vorhandene vor. Was genau passt, mit `take` übernehmen. `items` schreibt für den Rest die Texte, der MCP erzeugt, `fetch` holt ab, `cut` schneidet auf Szenen. Jede Figur bekommt eine eigene Stimme.
+Lies `docs/03-ton-elevenlabs.md` und `docs/09-sound-bibliothek.md`. **Zuerst in die Sound-Bibliothek schauen, dann erst erzeugen:** `python -m comic4d library PROJEKT` findet die Bibliothek des Nutzers oder legt eine an, falls es noch keine gibt, und schlägt zu jedem Geräusch passende vorhandene vor. Was genau passt, mit `take` übernehmen. `items` schreibt für den Rest die Texte, der MCP erzeugt, `fetch` holt ab, `cut` schneidet auf Szenen. **Vor dem Schnitt** jede Aufnahme auf abgeschnittene Satzenden und falsche Wortzeiten prüfen. Jede Figur bekommt eine eigene Stimme.
 
 ### 8. Sprechblasen, Schilder, Kamera
 Lies `docs/04-kamera-und-blasen.md`. Erst jetzt, mit den fertigen Bildern vor Augen, Positionen festlegen. `schedule`, dann `sheet` und jede Szene auf dem Kontrollbogen ansehen: verdeckt eine Blase ein Gesicht? Zeigt der Pfeil auf den richtigen Mund?

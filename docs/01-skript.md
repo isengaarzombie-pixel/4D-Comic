@@ -1,10 +1,21 @@
 # Skript
 
+## Zuerst der Ton, dann das Drehbuch
+
+Eine saubere Handlung im falschen Ton ist ein anderer Film. „Lustig“ kann Kindergeschichte, Klamauk oder schwarze Satire heißen. Kläre deshalb vor dem Drehbuch:
+
+- **Zielgruppe:** Kinder, Familie, Erwachsene? Welches Vorbild, und was daran: der Humor, das Tempo, die Bosheit?
+- **Humor:** trocken, absurd, schwarz, Slapstick? Wo ist die Grenze?
+- **Gegenprobe:** Was soll es auf keinen Fall werden?
+
+Schreibe zwei Probeszenen von je einer halben bis einer Minute, als fertigen Dialog mit Bildidee, und lass sie freigeben. Nimm dafür Stellen, an denen der Ton sich entscheidet, nicht die Einleitung. Der freigegebene Ton gilt danach für alles: Aufbau, Sprache, Zeichenstil, Stimmen und Musik. Eine liebe Erzählstimme und niedliche Musik machen auch aus einer bösen Geschichte eine Kindergeschichte.
+
 ## Was funktioniert
 
-- **Eine Stimme führt.** Die Hauptfigur erzählt in Ich-Form und ganzen Sätzen durch den ganzen Film. Der Zuschauer sieht Standbilder und muss trotzdem in jeder Sekunde wissen: Wer ist das, wo sind wir, was will sie, was hat sich geändert? Bruchstücke wie „Nacht. Regen. Stille.“ klingen gut und erklären nichts.
-- **Dialog sparsam.** Pro Szene höchstens ein oder zwei gesprochene Zeilen anderer Figuren. Sie stehen dort, wo ein Satz mehr trifft als die Erzählung.
-- **Bild und Ton teilen sich die Arbeit.** Die Stimme nennt Absicht, Zusammenhang und Zweifel, das Bild zeigt den Vorgang. Nicht beschreiben, was man ohnehin sieht.
+- **Die Figuren tragen die Geschichte im Dialog, nicht der Erzähler.** Was jemand will, verschweigt oder falsch versteht, hört man in dem, was er sagt. Eine Pointe gehört einer Figur und wird nicht hinterher erklärt.
+- **Erzähler nur, wo er etwas leistet,** was Bild und Dialog nicht können: Zeitsprung, Ortswechsel, ein Kommentar, der dem Bild widerspricht. Ein kurzer Satz genügt. Manche Filme brauchen gar keinen. Ausnahme ist eine Geschichte, deren Reiz gerade in der Ich-Stimme liegt, etwa Noir oder Beichte; dann ist das eine Entscheidung mit dem Nutzer.
+- **Auch ohne Erzähler muss alles klar sein.** Der Zuschauer sieht Standbilder und muss in jeder Sekunde wissen: Wer ist das, wo sind wir, was will er, was hat sich geändert? Namen fallen im Gespräch, Orte zeigt das Bild. Bruchstücke wie „Nacht. Regen. Stille.“ klingen gut und erklären nichts.
+- **Bild und Ton teilen sich die Arbeit.** Der Dialog nennt Absicht und Zweifel, das Bild zeigt den Vorgang. Nicht beschreiben, was man ohnehin sieht. Komisch wird es oft, wenn beide sich widersprechen.
 - **Jede Szene ändert etwas.** Kannst du eine Szene streichen, ohne dass etwas fehlt, streiche sie.
 
 ## Maße
@@ -13,7 +24,9 @@
 |---|---|
 | Zeit je Bild | 10 bis 14 Sekunden; darunter wird es hektisch |
 | Text je Szene | 25 bis 35 Wörter |
-| Szenen | rund 4 bis 5 je Minute |
+| Dialog je Szene | zwei bis vier kurze Zeilen; mehr als zwei Sprecher je Bild werden unübersichtlich |
+| Szenen | rund 4 bis 5 je Minute; jede Szene ist ein Panel |
+| Seiten | 4 oder 5 Szenen je Comicseite, also 4, 5, 8, 9, 10 oder ab 12 Szenen; bei 6, 7 und 11 blieben Einzelbilder übrig |
 | Sprachanteil | 70 bis 80 Prozent, der Rest gehört Bild, Geräusch und Musik |
 | Sprechblase | höchstens 8 bis 10 Wörter, sonst nur der Kern des Satzes |
 
@@ -39,6 +52,7 @@ Stell dir einen Zuschauer vor, der nur einmal hinhört.
 - Hält sich das Übernatürliche an seine eigenen Regeln?
 - Wird jeder Name eingeführt, bevor er wichtig wird? Klingen zwei Namen ähnlich?
 - Erkläre die Geschichte in fünf Sätzen. Musst du dabei „ach ja, und außerdem“ sagen, fehlt etwas im Text.
+- Klingt es noch wie die freigegebenen Probeszenen? Lies eine Stelle aus der Mitte direkt daneben.
 
 ## Sprechtext
 

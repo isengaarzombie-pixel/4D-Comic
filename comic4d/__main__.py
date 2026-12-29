@@ -5,7 +5,8 @@ from .core import Project
 HELP = """Befehle in Arbeitsreihenfolge
   init ORDNER          neues Projekt aus der Vorlage anlegen
   check ORDNER         project.json pruefen (mit --images auch die Bilder)
-  prompts ORDNER       Bildprompts ausgeben
+  prompts ORDNER       Bildprompts ausgeben: ein Bild je Comicseite, fertige Textdateien in work/flow
+  panels ORDNER        Comicseiten aus pages/ in Einzelpanels schneiden (images/)
   review ORDNER        Bilder einzeln pruefen: review ORDNER 7 ok | review ORDNER 7 fix "Grund"
   library ORDNER       Sound-Bibliothek finden oder anlegen, Vorschlaege: library ORDNER [take KEY=NAME ..|save]
   items ORDNER         Texte fuer Stimme, Geraeusche und Musik ausgeben
@@ -34,7 +35,8 @@ def main():
         if os.path.exists(dst):
             raise SystemExit("Dort gibt es schon ein Projekt")
         shutil.copy(os.path.join(os.path.dirname(__file__), "template.json"), dst)
-        os.makedirs(os.path.join(root, "images"), exist_ok=True)
+        for k in ("pages", "images"):
+            os.makedirs(os.path.join(root, k), exist_ok=True)
         print(dst)
         return
     if cmd == "demo":
@@ -56,7 +58,7 @@ def main():
         print(f"{len(P.scenes)} Szenen in Ordnung")
         if cmd == "check":
             return
-    from . import library, mix, prompts, qa, render, review, schedule, shorts, voice
+    from . import library, mix, panels, prompts, qa, render, review, schedule, shorts, voice
     if sys.argv[1] == "demo":
         for s in P.scenes:
             review.run(P, [str(s["id"]), "ok"])
@@ -64,7 +66,7 @@ def main():
     if cmd in ("build", "render", "shorts") and not {"--entwurf", "--bogen"} & set(rest):
         review.gate(P)
     steps = {
-        "prompts": lambda: prompts.run(P), "review": lambda: review.run(P, rest), "library": lambda: library.run(P, rest), "items": lambda: voice.items(P), "fetch": lambda: voice.fetch(P, rest),
+        "prompts": lambda: prompts.run(P), "panels": lambda: panels.run(P), "review": lambda: review.run(P, rest), "library": lambda: library.run(P, rest), "items": lambda: voice.items(P), "fetch": lambda: voice.fetch(P, rest),
         "cut": lambda: voice.cut(P), "schedule": lambda: schedule.build(P), "mix": lambda: mix.mix(P),
         "sheet": lambda: render.sheet(P), "still": lambda: render.stills(P, map(float, rest)),
         "render": lambda: render.video(P), "pages": lambda: render.pages(P), "qa": lambda: qa.run(P),

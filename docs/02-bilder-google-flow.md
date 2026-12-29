@@ -1,19 +1,39 @@
 # Bilder mit Google Flow und Nano Banana 3
 
-Du brauchst einen Browser, den du steuern kannst und in dem der Nutzer bei Google angemeldet ist. Anmelden muss er sich selbst. Hast du keinen, gib ihm `work/prompts.md` zum Einfügen und lass dir die Bilder schicken. Prüfen musst du sie trotzdem einzeln.
+**Ein erzeugtes Bild ist eine ganze Comicseite mit 4 oder 5 Panels.** Jede Szene des Films ist ein Panel. Ein Film mit 63 Szenen braucht so rund 15 Bilder statt 63. Das spart Guthaben und Tageslimit, und die Seiten sehen aus wie ein Comic. Einzelne Bilder sind nur das Besetzungsblatt und das Startbild.
 
-## Einrichten
+## Wer macht was
 
-- flow.google.com, neues Projekt, Modell **Nano Banana 3**, Querformat **16:9**, **eine** Ausgabe je Prompt.
-- Gemessene Originale: 2720 × 1530. Das reicht für Kamerafahrten bis etwa Zoom 1,35.
-- Besetzungsblatt (Prompt 0) zuerst erzeugen und umbenennen, damit es in der Auswahl zu finden ist.
+Der Nutzer erzeugt die Bilder selbst in Google Flow, mit deinen fertigen Texten. Du schreibst Prompts, prüfst und formulierst Korrekturen. Bediene Flow nicht per Skript oder Browsersteuerung: Flow kann das als ungewöhnliche Aktivität melden. Kommt so eine Meldung, nicht umgehen, sondern aufhören und den Nutzer entscheiden lassen.
+
+`python -m comic4d prompts PROJEKT` schreibt nach `work/flow/`:
+
+| Datei | Wofür |
+|---|---|
+| `0_Anweisung_fuer_den_Agenten.txt` | Regeln für den Agenten in Flow: eine Seite je Eintrag, nie in Einzelbilder zerlegen, keine Varianten, Namen, Referenz |
+| `1_Besetzungsblatt.txt` | zuerst, allein |
+| `2_Probeseite.txt` | eine einzige Comicseite zum Prüfen |
+| `3_Seiten_Teil_1.txt` … | die übrigen Seiten, höchstens acht je Datei |
+| `4_Startbild.txt` | siehe [08-startbild.md](08-startbild.md) |
+
+## Reihenfolge
+
+1. Der Nutzer legt in Flow ein Projekt an, Modell **Nano Banana 3**, Querformat **16:9**, 2K, **eine** Ausgabe je Prompt, und gibt dem Agenten die Anweisung.
+2. **Besetzungsblatt** erzeugen lassen und gemeinsam ansehen. Hier entscheidet sich auch, wie groß die Figuren zueinander sind. Soll eine Figur riesig wirken, muss man es schon hier sehen.
+3. **Probeseite** erzeugen lassen. Prüfen: genau die richtige Zahl Panels? Gerade, helle, leere Stege? Ragt nichts über einen Rahmen? Figuren und Stil richtig? Schneide sie mit `panels`. Stimmt etwas nicht, zuerst Prompt oder Stil ändern, nicht den Rest bestellen.
+4. **Alle übrigen Seiten**, dann das Startbild.
+
+Ist das Limit erreicht, nennt der Agent die fehlenden Seiten. Warten, oft bis zum nächsten Tag, und in der Pause Ton und Schnitt machen. Kontingente und Preise ändern sich: im Zweifel auf der Hilfeseite von Flow nachsehen, bevor du dem Nutzer eine Zahl nennst.
 
 ## Prompts
 
-Das Werkzeug setzt jeden Prompt zusammen: Format, Stil, Hinweis zur Referenz, Szene, feste Merkmale der Figuren. Für die Szenentexte gilt:
+Das Werkzeug setzt jeden Seitenprompt zusammen: Panelaufteilung, Stil, Hinweis zur Referenz, die Figuren dieser Seite, dann `PANEL 1` bis `PANEL 4` oder `5` mit den Szenentexten und festen Merkmalen. Für die Szenentexte gilt:
 
 - Mit der Einstellung beginnen: *wide shot, medium shot, extreme close-up, low angle, over the shoulder*. Einstellungen abwechseln.
-- Genau **ein** Moment je Bild. Wer, was, womit, wo, welches Licht.
+- Genau **ein** Moment je Panel. Wer, was, womit, wo, welches Licht. Kurz halten: Vier oder fünf Beschreibungen teilen sich einen Prompt.
+- Das Wichtige in die Mitte. Beim Schneiden und Einpassen geht am Rand etwas verloren.
+- **Nur Figuren nennen, die im Panel zu sehen sind,** auch nicht als Vergleich („größer als RUTH“), sonst tauchen sie im Bild auf.
+- Größe an Dingen im Bild festmachen: „a grown man reaches only up to his belt“. „Huge“ allein bewirkt wenig.
 - Figuren mit ihrem Namen in GROSSBUCHSTABEN wie im Besetzungsblatt.
 - Gegenstände und Orte bei jedem Auftreten gleich benennen und beschreiben.
 - Uniformen, Autos, Telefone, Steckdosen: Land und Jahrzehnt dazuschreiben. Sonst kommt meist die amerikanische Variante.
@@ -21,28 +41,30 @@ Das Werkzeug setzt jeden Prompt zusammen: Format, Stil, Hinweis zur Referenz, Sz
 - Platz für Sprechblasen lassen: „calm dark wall in the upper left“.
 - Text im Bild weglassen. Schilder kommen später scharf und richtig geschrieben über `signs` hinein.
 
-## Erzeugen
+## Seiten ablegen und schneiden
 
-`tools/flow_helper.js` nimmt dir Tipparbeit ab: Prompt einfügen, Besetzungsblatt anhängen, Bilder zuordnen, einzeln groß zeigen, am Ende alles in einer tar-Datei speichern. Ablauf je Bild:
+Der Nutzer lädt die Originale in voller Größe herunter und legt sie nach `PROJEKT/pages/`, benannt `SEITE 01`, `SEITE 02` und so weiter (jpg, png oder webp).
 
-1. „+“ im Eingabefeld echt anklicken
-2. `await F4.fill('7')`, Rückgabe lesen: Zeichenzahl richtig, Referenz angehängt?
-3. Eingabetaste, vier bis fünf Sekunden warten
+```
+python -m comic4d panels PROJEKT
+```
 
-Drei oder vier Bilder am Stück, dann nachsehen. „Fehlgeschlagen“ mit Hinweis auf das Nutzungslimit heißt warten, oft bis zum nächsten Tag. Plane bei 50 und mehr Szenen zwei Tage ein und mach in der Pause Ton und Schnitt.
+sucht die Stege und schreibt jedes Panel nach `images/01.jpg`, `02.jpg` … Findet es die erwartete Aufteilung nicht, schneidet es diese Seite nicht und sagt, woran es liegt. Dann ist die Seite fast immer falsch aufgeteilt und muss neu erzeugt werden. Es erkennt nicht jeden Fehler, sieh dir deshalb die Schnittkanten bei der Einzelprüfung mit an.
 
-## Jedes Bild einzeln prüfen
+Ein Panel hat weniger Bildpunkte als ein eigenes Bild: bei einer 2K-Seite rund 1300 in der Breite, in der Dreierreihe rund 850. Deshalb die Kamera ruhig halten (siehe [04-kamera-und-blasen.md](04-kamera-und-blasen.md)) und feine Einzelheiten nicht in die Dreierreihe legen.
 
-`F4.show([7])` zeigt ein Bild groß. Mach ein Bildschirmfoto und sieh **wirklich** hin, bevor du urteilst. Bei Händen, Gesichtern und Einzelheiten zusätzlich hineinzoomen. Lies dabei den Sprechtext der Szene, nicht nur den Prompt: Der Prompt kann selbst falsch sein.
+## Jedes Panel einzeln prüfen
+
+`python -m comic4d review PROJEKT` legt das nächste offene Panel groß nach `work/review/`. Sieh **wirklich** hin, bevor du urteilst. Die ganze Seite anzusehen ersetzt das nicht. Bei Händen, Gesichtern und Einzelheiten zusätzlich hineinzoomen. Lies dabei den Sprechtext der Szene, nicht nur den Prompt: Der Prompt kann selbst falsch sein.
 
 | Prüfen | Typische Fehler |
 |---|---|
 | Szene | falscher Moment, wichtiger Gegenstand fehlt, eine Person zu viel |
-| Figur | Haarfarbe, Bart, Brille, Kleidung, Alter abweichend; Hauptfigur doppelt im Bild |
+| Figur | Haarfarbe, Bart, Brille, Kleidung, Alter abweichend; Figur zu klein oder zu groß neben den anderen; Hauptfigur doppelt im Bild |
 | Anatomie | sechs Finger, dritter Arm, Hand falsch herum, schiefe Augen, zu viele Zähne |
 | Logik | Headset am heimischen Küchentisch, falsche Polizeiuniform, Tag statt Nacht, Glas in beiden Händen |
 | Anschluss | Mantel war eben noch zerrissen, Wunde auf der anderen Seite, Tür plötzlich offen |
-| Schrift | erfundene Wörter, Sprechblasen, Rahmen, Papierrand, Signatur |
+| Schrift | erfundene Wörter, Sprechblasen, Signatur, Reste von Rahmen oder Steg |
 | Stil | fotorealistisch, andere Strichstärke, andere Farbwelt |
 | Lesbarkeit | Gesicht im Schwarz verschwunden, kein Platz für die Blase |
 | Verwechslung | zwei Nebenfiguren sehen aus wie dieselbe Person |
@@ -54,31 +76,29 @@ python -m comic4d review PROJEKT 7 fix "Headset passt nicht in die Wohnung"
 python -m comic4d review PROJEKT 7 ok
 ```
 
-Die Freigabe merkt sich die Bilddatei. Wird sie später ausgetauscht, muss das Bild neu geprüft werden.
+Die Freigabe merkt sich die Bilddatei. Wird eine Seite ersetzt, müssen alle ihre Panels neu geprüft werden: Der Bildeditor verändert manchmal auch das, was bleiben sollte.
 
 ## Fehler im Flow-Bildeditor korrigieren
 
-1. Bild in der Projektübersicht anklicken, die Bearbeitungsansicht öffnet sich.
+Du schreibst die Anweisung, der Nutzer führt sie aus. Sammle die Fehler, damit er nicht für jede Kleinigkeit einzeln kommt, und nenne zu jeder Seite Name, Panel und den fertigen englischen Text.
+
+1. Seite in der Projektübersicht anklicken, die Bearbeitungsansicht öffnet sich.
 2. Unten steht „Was möchten Sie ändern?“, daneben das Modell. Es muss dasselbe sein wie beim Erzeugen.
-3. Korrektur auf Englisch eingeben, **nur eine Sache je Durchgang**, und dazusagen, was bleibt:
+3. Korrektur auf Englisch eingeben, **nur eine Sache je Durchgang**, das Panel nennen und dazusagen, was bleibt. Jeder Text beginnt mit `In the top right panel only:` und endet mit `Keep all other panels, frames and gutters exactly unchanged.` Dazwischen zum Beispiel:
    - `Fix the left hand: exactly five fingers, natural grip on the lamp. Keep everything else unchanged: same pose, face, colours, line work and framing.`
    - `Remove the headset from her head, show her hair instead. Keep everything else unchanged.`
    - `Change his cap to a bare head with short grey hair. Keep face, coat, light and background unchanged.`
    - `Remove all lettering from the wall, continue the plaster texture. Keep everything else unchanged.`
    - `Lighten his face slightly so the eyes are readable. Keep the dark mood and everything else unchanged.`
 4. Stimmt die Figur nicht, über „+“ das Besetzungsblatt anhängen: `Match RUTH to the reference sheet: short black hair, mustard sweater. Keep pose, room and light unchanged.`
-5. Pfeil drücken, warten, Ergebnis **wieder groß prüfen**: Fehler weg? Neuer Fehler dazugekommen? Stil gehalten?
+5. Pfeil drücken, warten, neue Seite nach `pages/` legen (die alte ersetzen), `panels` laufen lassen, Ergebnis **wieder groß prüfen**: Fehler weg? Neuer Fehler dazugekommen? Stil gehalten?
 6. Schlechter geworden: über das Verlaufssymbol oben rechts zur besseren Fassung zurück und die Anweisung genauer fassen.
-7. Gut: Häkchen oben rechts, Szene freigeben.
+7. Gut: Szene freigeben.
 
-Korrekturen zählen beim Kontingent mit. Neu erzeugen statt korrigieren, wenn Bildaufbau oder Moment falsch sind, mehrere große Fehler zusammenkommen oder drei Korrekturen nichts gebracht haben. Jede Bearbeitung kostet etwas Schärfe, also nicht zehnmal am selben Bild flicken.
+Korrekturen zählen beim Kontingent mit. Die Seite neu erzeugen statt korrigieren, wenn die Panelaufteilung falsch ist, wenn Bildaufbau oder Moment falsch sind, mehrere große Fehler zusammenkommen oder drei Korrekturen nichts gebracht haben. Jede Bearbeitung kostet etwas Schärfe, also nicht zehnmal am selben Bild flicken.
 
-Beschriftung und Symbole können sich ändern. Sieht die Seite anders aus, richte dich nach dem Bildschirmfoto.
-
-## Speichern
-
-Erst wenn alle Bilder freigegeben sind: `await F4.map([...])`, mit `F4.show([1,2,3,4])` die Zuordnung kontrollieren, dann `await F4.pack()`. Den eingeblendeten Link echt anklicken. Beim Nutzer erscheint „Speichern unter“, und das kann nur er bestätigen. Bitte ihn deshalb **einmal** am Ende darum statt für jedes Bild. Die tar-Datei nach `PROJEKT/images/` entpacken und `check --images` laufen lassen.
+Beschriftung und Symbole können sich ändern. Sieht die Seite anders aus, lass dir vom Nutzer ein Bildschirmfoto schicken.
 
 ## Anderes Bildwerkzeug
 
-Will der Nutzer etwas anderes, gelten Prompts, Einzelprüfung und Freigabe genauso. Korrigiert wird mit der Bearbeitungsfunktion dieses Werkzeugs, sonst durch Neuerzeugen. Ergebnis immer: 16:9, mindestens 1920 breit, `images/01.jpg` und so weiter.
+Will der Nutzer etwas anderes, gelten ganze Comicseiten, Probeseite, Prompts, Einzelprüfung und Freigabe genauso. Korrigiert wird mit der Bearbeitungsfunktion dieses Werkzeugs, sonst durch Neuerzeugen. Ergebnis immer: Seiten in 16:9, möglichst 2700 oder mehr Bildpunkte breit, `pages/SEITE 01.jpg` und so weiter.

@@ -8,8 +8,8 @@ Eine fertige Vorlage legt `init` an. Positionen sind Anteile von 0 bis 1, Pegel 
 |---|---|
 | `title`, `slug`, `end_text` | Titel im Film, Dateiname, Schlusswort |
 | `language` | Sprachcode für ElevenLabs |
-| `narrator` | Kürzel der Erzählstimme |
-| `style` | Stilbeschreibung, steht in jedem Bildprompt |
+| `narrator` | Kürzel der Erzählstimme; sie spricht auch den Schlusssatz der Shorts, selbst wenn der Film keinen Erzähler hat |
+| `style` | Stilbeschreibung, steht in jedem Seitenprompt |
 | `cast` | `name` (GROSS), `role`, `look`, `keep` (Satz, der angehängt wird, sobald die Figur in der Szene vorkommt) |
 | `voices` | Kürzel → `name`, `voice_id` |
 | `library` | Pfad zur Sound-Bibliothek, nur nötig, wenn sie nicht neben oder über dem Projektordner liegt |
@@ -26,9 +26,9 @@ Eine fertige Vorlage legt `init` an. Positionen sind Anteile von 0 bis 1, Pegel 
 
 | Feld | Bedeutung |
 |---|---|
-| `id` | Nummer, Bild heißt `images/01.jpg` |
-| `prompt` | Bildbeschreibung ohne Stil |
-| `splash` | ganze Seite |
+| `id` | Nummer, das Panel heißt `images/01.jpg` (schneidet `panels` aus `pages/`) |
+| `prompt` | Beschreibung des Panels ohne Stil |
+| `splash` | ganze Seite, kostet ein eigenes Bild; nur auf ausdrücklichen Wunsch |
 | `act` | neuer Akt: Seitenwechsel mit Atempause und nächstem Musikstück |
 | `tone` | Regietag der Erzählung ab hier, beginnt eine neue Aufnahme |
 | `lines` | `who`, `text`, wahlweise `gap` (Pause davor), `gain`, `effect` (`phone`, `wall`, `room`, `creature`, `scream`), `balloon` |
