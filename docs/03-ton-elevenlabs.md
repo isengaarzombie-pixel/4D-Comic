@@ -4,7 +4,7 @@ Nur der Connector, keine API-Schlüssel. Werkzeugnamen und Felder können sich �
 
 ## Stimmen besetzen
 
-- Eigene Stimme des Nutzers für die Erzählung, falls er eine nennt; sonst mit `creative_list_voices` suchen. Voice-IDs nie erfinden.
+- Eigene Stimme des Nutzers, falls er eine nennt; sonst mit `creative_list_voices` suchen. Voice-IDs nie erfinden.
 - Jede sprechende Figur bekommt eine andere Stimme. Alter, Geschlecht und Akzent passend zum Bild, und die Stimme muss die Sprache des Films gut können.
 - Modell **Eleven v3** (`eleven_v3`), `language_code` setzen.
 - Die ID in `project.json` unter `voices` eintragen.
@@ -21,6 +21,24 @@ Nur der Connector, keine API-Schlüssel. Werkzeugnamen und Felder können sich �
 6. `python -m comic4d fetch PROJEKT antwort1.json antwort2.json`. Das Werkzeug erkennt jede Aufnahme am Text, lädt sie und merkt sich die Wortzeiten. Unter „noch offen“ steht, was fehlt.
 
 Geräusche und Musik genauso mit den passenden Modellen. Nie denselben Auftrag blind wiederholen, er wird neu berechnet.
+
+## Aufnahmen prüfen, bevor geschnitten wird
+
+Zwei Fehler von Eleven v3 kommen oft vor und fallen sonst erst im fertigen Film auf.
+
+**Abgeschnittene Satzenden.** Die letzte Silbe fehlt oder bricht hart ab. Prüfe das Ende jeder Aufnahme: Steht das letzte Wort vollständig in der Abschrift, und klingt der Ton aus, statt abzureißen? Wenn nicht:
+1. Den Text mit dem Anhang ` [long pause] Hm.` neu erzeugen. Dann trifft der Abbruch das „Hm.“ und nicht den Satz.
+2. Nach `fetch` das „Hm.“ in der Pause davor aus `audio/raw` wegschneiden, dabei den Ausklang stehen lassen.
+3. Den Anhang auch aus `project.json` und das Wort aus `work/words.json` entfernen, sonst stimmt die Wortzahl nicht.
+
+**Falsche Wortzeiten.** Die mitgelieferten Zeiten können um Sekunden danebenliegen, auch wenn `cut` „wortgenau“ meldet: Das heißt nur, dass die Zahl der Wörter stimmt. Lass deshalb die fertigen Dateien mit `creative_transcribe_audio` abschreiben, und zwar vor `cut`:
+1. Die Audiodatei als eigene Datei anhängen (`creative_attach_reference_file`). Eine Abschrift direkt am Sprachknoten kann einfach den Prompt zurückgeben und beweist dann nichts.
+2. Abschrift mit dem Skript vergleichen: fehlende, doppelte oder dazuerfundene Wörter, vorgelesene Regietags.
+3. Weichen Zeiten ab, die `words` der Abschrift (`text`, `start`, `end`, `type`) unter dem Namen der Aufnahme in `work/words.json` eintragen. Ein späteres `fetch` überschreibt sie wieder.
+
+Die Abschrift kostet Guthaben. Nenne es zusammen mit den Aufnahmen.
+
+## Schneiden
 
 `cut` schneidet die Aufnahmen auf Szenen und kürzt zu lange Pausen. Steht bei einer Aufnahme „GESCHAETZT, bitte pruefen“, fehlten Wortzeiten: Aufnahme mit `creative_transcribe_audio` abschreiben lassen und die Absatzgrenzen in Sekunden unter `take_cuts` eintragen, z. B. `"take_cuts": {"take_02": [13.4, 25.1, 39.8]}`. Kontrolle: 12 bis 17 Zeichen je Sekunde sind normal, starke Ausreißer sind fast immer ein falscher Schnitt.
 

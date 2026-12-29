@@ -4,12 +4,12 @@ import cv2
 from . import cover
 
 POINTS = [
-    "Szene: zeigt das Bild genau das, was in dieser Szene erzaehlt wird? Fehlt etwas, ist etwas zu viel?",
-    "Figur: Gesicht, Haare, Kleidung und Alter wie im Besetzungsblatt? Kopfbedeckung und Brille richtig?",
+    "Szene: zeigt das Bild genau das, was in dieser Szene erzaehlt wird? Fehlt etwas, ist jemand zu viel?",
+    "Figur: Gesicht, Haare, Kleidung und Alter wie im Besetzungsblatt? Kopfbedeckung und Brille richtig? Groessenverhaeltnis der Figuren richtig?",
     "Anatomie: fuenf Finger, richtige Zahl an Armen und Beinen, Augen, Zaehne, Handhaltung?",
     "Logik: Ort, Epoche, Tageszeit und Requisiten passend? Nichts, was nur in eine andere Szene gehoert?",
     "Anschluss: passt es zum Bild davor und danach (Kleidung, Verletzungen, Wetter, Seiten)?",
-    "Schrift: keine erfundenen Woerter, keine Sprechblasen, kein Panelrahmen, kein Papierrand?",
+    "Schrift: keine erfundenen Woerter, keine Sprechblasen, kein Rest von Rahmen oder Steg am Rand?",
     "Stil: gleiche Linien, Raster und Farben wie die uebrigen Bilder, nicht fotorealistisch?",
     "Lesbarkeit: Gesichter hell genug, Hauptmotiv sofort erkennbar, Platz fuer die Sprechblase?",
     "Verwechslung: sind zwei Figuren einander zu aehnlich?",
@@ -63,7 +63,7 @@ def run(P, args):
         e["log"].append(f"{what}: {note}".rstrip(": "))
         P.save("review.json", st)
         if e["tries"] >= 3 and what == "fix":
-            print("Dritter Fehlversuch: nicht weiter im Editor flicken, sondern den Prompt aendern und das Bild neu erzeugen.")
+            print("Dritter Fehlversuch: nicht weiter im Editor flicken, sondern den Prompt aendern und die Seite neu erzeugen.")
     todo = [k for k, e in st.items() if e["status"] != "ok"]
     print(f"{len(st) - len(todo)} von {len(st)} Bildern freigegeben")
     if not args:

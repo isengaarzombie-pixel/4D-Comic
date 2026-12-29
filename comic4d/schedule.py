@@ -29,8 +29,8 @@ def build(P):
     t, pan = INTRO, []
     for i, s in enumerate(P.scenes):
         act = bool(s.get("act")) and i > 0
-        glide = 0 if i == 0 else s.get("glide", 3.3 if act else 2.1)
-        q = t + (.5 if i == 0 else (1.2 if act else 0) + s.get("voice_delay", 1.05))
+        glide = 0 if i == 0 else s.get("glide", 0 if s.get("cut") else 3.3 if act else 2.1)
+        q = t + (.5 if i == 0 else (1.2 if act else 0) + s.get("voice_delay", .45 if s.get("cut") else 1.05))
         lines = []
         for j, l in enumerate(s["lines"]):
             if j:

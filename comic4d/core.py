@@ -126,6 +126,8 @@ class Project:
                 W.append(f"{n}: {words} Woerter, das Bild steht dann ueber 20 Sekunden")
             if need_images and not self.image(s["id"]):
                 E.append(f"{n}: Bild fehlt in images/")
+        from . import layout, prompts
+        W += layout.problems(self) + prompts.shots(self)
         c = self.d.get("cover")
         if c:
             if c.get("sfx") and c["sfx"] not in X:
